@@ -1,0 +1,116 @@
+---
+import Icon from './Icon.astro';
+import { site, instagramDmUrl, whatsappUrl, viberUrl } from '../data/site';
+---
+
+<section class="kontakt" id="kontakt" aria-labelledby="kontakt-naslov">
+  <div class="wrap inner">
+    <h2 id="kontakt-naslov">Poruči svoju torbicu</h2>
+    <p>
+      Pošalji ime modela ili svoju ideju i dobićeš cenu i rok izrade. Personalizovana torbica je gotova za {
+        site.productionDays
+      } dana. Ako još biraš, <a href="/napravi-svoju/">sastavi svoju torbicu</a> i pošalji nam gotov opis.
+    </p>
+    <div class="actions">
+      <a class="btn btn-satin" href={instagramDmUrl} target="_blank" rel="noopener">
+        <Icon name="instagram" />
+        <span>Piši nam na Instagramu</span>
+      </a>
+      {
+        whatsappUrl && (
+          <a class="btn btn-ghost" href={whatsappUrl} target="_blank" rel="noopener">
+            <Icon name="whatsapp" />
+            <span>WhatsApp</span>
+          </a>
+        )
+      }
+      {
+        viberUrl && (
+          <a class="btn btn-ghost" href={viberUrl}>
+            <Icon name="viber" />
+            <span>Viber</span>
+          </a>
+        )
+      }
+      {
+        site.email && (
+          <a class="btn btn-ghost" href={`mailto:${site.email}`}>
+            <Icon name="mail" />
+            <span>{site.email}</span>
+          </a>
+        )
+      }
+    </div>
+    <p class="handle">@{site.instagram}</p>
+  </div>
+</section>
+
+<style>
+  .kontakt {
+    background: var(--plum);
+    color: var(--satin);
+    padding-block: var(--space-xl);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Tkanje perlica u pozadini, kao mreža na torbici */
+  .kontakt::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle, rgb(245 230 227 / 0.09) 0 3px, transparent 3.6px) 0 0 / 18px 18px,
+      radial-gradient(circle, rgb(245 230 227 / 0.06) 0 3px, transparent 3.6px) 9px 9px / 18px 18px;
+    mask-image: linear-gradient(90deg, transparent 35%, black 100%);
+    pointer-events: none;
+  }
+
+  .inner {
+    position: relative;
+  }
+
+  h2 {
+    font-size: var(--step-5);
+    font-weight: 450;
+    max-width: 12ch;
+  }
+
+  p {
+    margin-top: var(--space-m);
+    max-width: 32rem;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: rgb(245 230 227 / 0.82);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: var(--space-l);
+  }
+
+  .btn-ghost {
+    border-color: rgb(245 230 227 / 0.6);
+    color: var(--satin);
+  }
+  .btn-ghost:hover {
+    background: rgb(245 230 227 / 0.12);
+  }
+
+  p a {
+    color: var(--satin);
+    text-underline-offset: 0.2em;
+  }
+
+  .handle {
+    font-size: var(--step--1);
+    letter-spacing: 0.04em;
+    color: #d9bd7a;
+  }
+
+  .kontakt :focus-visible {
+    outline-color: var(--satin);
+  }
+</style>

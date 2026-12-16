@@ -1,0 +1,15 @@
+# Netlify: build i objava sajta (divinebags.rs)
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Astro 7 traži Node 22.23.4 ili noviji
+  NODE_VERSION = "24"
+
+# Fajlovi iz _astro/ imaju hash u imenu, pa smeju dugo da se keširaju
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

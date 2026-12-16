@@ -1,0 +1,239 @@
+---
+// Prozor za upit. Otvara ga svako dugme sa klasom "ask" (data-model="Ime modela"),
+// ili konfigurator preko događaja: window.dispatchEvent(new CustomEvent('upit:open', { detail: { title, message } })).
+// Instagram ne dozvoljava da se poruka unapred popuni, pa poruku kopiramo,
+// a kupac je samo nalepi u razgovor koji se otvori.
+import Icon from './Icon.astro';
+import { site, instagramDmUrl, whatsappUrl, viberUrl } from '../data/site';
+---
+
+<dialog
+  class="upit"
+  id="upit"
+  aria-labelledby="upit-naslov"
+  data-dm={instagramDmUrl}
+  data-wa={whatsappUrl}
+  data-viber={viberUrl}
+  data-handle={site.instagram}
+>
+  <form method="dialog" class="close-form">
+    <button class="close" type="submit" aria-label="Zatvori">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+  </form>
+
+  <h2 id="upit-naslov" data-upit-title>Upit</h2>
+  <p class="hint">
+    Proveri poruku i izmeni je ako želiš. Kad klikneš dugme, poruka se kopira i otvara se razgovor sa nama. Tamo je
+    samo nalepi i pošalji.
+  </p>
+
+  <label class="visually-hidden" for="upit-poruka">Poruka</label>
+  <textarea id="upit-poruka" rows="5"></textarea>
+
+  <div class="actions">
+    <a class="btn btn-ruby" href={instagramDmUrl} target="_blank" rel="noopener" data-upit-send>
+      <Icon name="instagram" />
+      <span>Kopiraj i otvori Instagram</span>
+    </a>
+    {
+      whatsappUrl && (
+        <a class="btn btn-line" href={whatsappUrl} target="_blank" rel="noopener" data-upit-wa>
+          <Icon name="whatsapp" />
+          <span>WhatsApp</span>
+        </a>
+      )
+    }
+    {
+      viberUrl && (
+        <a class="btn btn-line" href={viberUrl} data-upit-viber>
+          <Icon name="viber" />
+          <span>Kopiraj i otvori Viber</span>
+        </a>
+      )
+    }
+  </div>
+
+  <p class="status" role="status" aria-live="polite" data-upit-status></p>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#upit');
+  const title = dialog?.querySelector<HTMLElement>('[data-upit-title]');
+  const textarea = dialog?.querySelector<HTMLTextAreaElement>('textarea');
+  const status = dialog?.querySelector<HTMLElement>('[data-upit-status]');
+
+  function open(heading: string, message: string) {
+    if (!dialog || !textarea || !title || !status) return;
+    title.textContent = heading;
+    textarea.value = message;
+    status.textContent = '';
+    if (wa) wa.href = `${dialog.dataset.wa}?text=${encodeURIComponent(message)}`;
+    dialog.showModal();
+    textarea.focus();
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+  }
+
+  function openForModel(model: string) {
+    open(
+      model ? `Upit za model ${model}` : 'Torbica po tvojoj želji',
+      model
+        ? `Zdravo! Zanima me model ${model}. Možete li mi poslati cenu i rok izrade?`
+        : 'Zdravo! Želela bih torbicu po svojoj želji. Evo moje ideje: ',
+    );
+  }
+
+  // Delegirano: radi i za dugmad koja se pojave kasnije.
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('.ask');
+    if (!btn) return;
+    e.preventDefault();
+    openForModel(btn.dataset.model ?? '');
+  });
+
+  window.addEventListener('upit:open', (e) => {
+    const { title: t, message } = (e as CustomEvent<{ title: string; message: string }>).detail;
+    open(t, message);
+  });
+
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      if (!textarea) return false;
+      textarea.select();
+      return document.execCommand('copy');
+    }
+  }
+
+  // Dugmad su obični linkovi (rade i kad pregledač blokira iskačuće prozore).
+  // Klik kopira poruku, a link otvara razgovor u novoj kartici.
+  function copyOnClick(selector: string, app: string) {
+    dialog?.querySelector<HTMLAnchorElement>(selector)?.addEventListener('click', async () => {
+      if (!textarea || !status) return;
+      const ok = await copy(textarea.value);
+      status.textContent = ok
+        ? `Poruka je kopirana. Nalepi je u razgovor koji se otvorio (${app}).`
+        : `Poruka nije kopirana automatski. Označi tekst iznad, kopiraj ga i nalepi u razgovor (${app}).`;
+      if (app === 'Instagram') status.textContent += ` Ako se razgovor nije otvorio, nađi nas kao @${dialog.dataset.handle}.`;
+    });
+  }
+  copyOnClick('[data-upit-send]', 'Instagram');
+  copyOnClick('[data-upit-viber]', 'Viber');
+
+  // WhatsApp prima tekst kroz link, pa ga osvežavamo dok kupac piše.
+  const wa = dialog?.querySelector<HTMLAnchorElement>('[data-upit-wa]');
+  const syncWa = () => {
+    if (wa && textarea) wa.href = `${dialog?.dataset.wa}?text=${encodeURIComponent(textarea.value)}`;
+  };
+  textarea?.addEventListener('input', syncWa);
+  dialog?.addEventListener('focusin', syncWa);
+
+  // Klik van prozora ga zatvara.
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  .upit {
+    width: min(100% - 2rem, 34rem);
+    border: 0;
+    border-radius: 10px;
+    padding: 2rem;
+    background: var(--satin);
+    color: var(--plum);
+    box-shadow: 0 30px 80px -20px rgb(59 35 48 / 0.55);
+  }
+
+  .upit::backdrop {
+    background: rgb(59 35 48 / 0.55);
+  }
+
+  .upit[open] {
+    animation: rise 0.22s ease-out;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  .close-form {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    margin: 0;
+  }
+
+  .close {
+    appearance: none;
+    border: 0;
+    background: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--plum);
+    display: grid;
+    place-items: center;
+  }
+  .close:hover {
+    background: var(--lining);
+  }
+  .close svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    fill: none;
+  }
+
+  h2 {
+    font-size: var(--step-3);
+    font-style: italic;
+    font-weight: 400;
+    padding-right: 2.5rem;
+  }
+
+  .hint {
+    margin-top: 0.75rem;
+    color: var(--plum-soft);
+    font-size: 0.98rem;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 0.85rem 1rem;
+    border: 1.5px solid rgb(176 141 60 / 0.55);
+    border-radius: var(--radius);
+    background: #fff;
+    color: var(--plum);
+    font: inherit;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  textarea:focus {
+    outline: none;
+    border-color: var(--ruby);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .status {
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    color: var(--gold-ink);
+    min-height: 1.5em;
+  }
+</style>

@@ -1,0 +1,573 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PoZelji from '../components/PoZelji.astro';
+import { bagSvg, mix } from '../lib/bag';
+import { perle, postave, nosenja, metali } from '../data/perle';
+import { oblici, prilike } from '../data/torbice';
+import { site } from '../data/site';
+import { breadcrumbLd } from '../lib/seo';
+
+const crumbs = [{ href: '/napravi-svoju/', label: 'Napravi svoju' }];
+
+// Primeri modela za svaki oblik (pomoć pri izboru).
+const oblikPrimer: Record<keyof typeof oblici, string> = {
+  preklop: 'kao Fiona i Rosie',
+  pismo: 'kao Apricot i Ruby Kiss',
+  rucka: 'kao The Afterparty',
+  mini: 'kao Alex',
+};
+
+const start = perle.find((p) => p.id === 'roze')!;
+const initialSvg = bagSvg({
+  oblik: 'preklop',
+  boja: start.hex,
+  nosenje: 'perle',
+  metal: 'zlatni',
+  postava: mix(start.hex, '#000000', 0.35),
+  id: 'live',
+});
+
+const iconSvg = (oblik: keyof typeof oblici) =>
+  bagSvg({
+    oblik,
+    boja: '#c9a3ad',
+    nosenje: oblik === 'pismo' ? 'lanac' : 'perle',
+    metal: 'zlatni',
+    postava: '#8d6a73',
+    id: `ico-${oblik}`,
+  });
+---
+
+<Layout
+  title="Napravi svoju torbicu od perlica | Handmade Divine"
+  description={`Sastavi svoju torbicu od perlica: oblik, boja perli, ručka ili lanac i postava. Vidi kako izgleda i pošalji upit. Izrada ${site.productionDays.replace('⁠', '')} dana.`}
+  jsonLd={[breadcrumbLd(Astro.site, crumbs)]}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <Breadcrumbs items={crumbs} />
+      <h1>Napravi svoju torbicu</h1>
+      <p class="lede">
+        Izaberi oblik, perle, ručku i postavu. Crtež pokazuje okvirni izgled, a pravu nijansu perli potvrđujemo u
+        porukama.
+      </p>
+    </header>
+
+    <form class="konfig" data-konfig autocomplete="off">
+      <div class="stage">
+        <div class="stage-sticky">
+          <div class="preview" data-preview set:html={initialSvg} />
+          <dl class="summary" data-summary>
+            <div><dt>Oblik</dt><dd data-s="oblik">{oblici.preklop}</dd></div>
+            <div><dt>Perle</dt><dd data-s="boja">{start.label}</dd></div>
+            <div><dt>Nošenje</dt><dd data-s="nosenje">{nosenja.perle}</dd></div>
+            <div><dt>Detalji</dt><dd data-s="metal">{metali.zlatni}</dd></div>
+            <div><dt>Postava</dt><dd data-s="postava">{postave[0].label}</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="steps">
+        <fieldset>
+          <legend><span class="n">1</span> Oblik</legend>
+          <div class="options shapes">
+            {
+              (Object.keys(oblici) as (keyof typeof oblici)[]).map((k, i) => (
+                <label class="opt shape">
+                  <input type="radio" name="oblik" value={k} checked={i === 0} />
+                  <span class="shape-ico" set:html={iconSvg(k)} aria-hidden="true" />
+                  <span class="opt-t">{oblici[k]}</span>
+                  <span class="opt-d">{oblikPrimer[k]}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="n">2</span> Boja perli</legend>
+          <div class="options beads">
+            {
+              perle.map((p) => (
+                <label class="opt bead-opt" title={p.label}>
+                  <input type="radio" name="boja" value={p.id} checked={p.id === start.id} />
+                  <span class="bead" style={`--c: ${p.hex}; --c2: ${p.hex2 ?? p.hex}`} aria-hidden="true" />
+                  <span class="opt-t">{p.label}</span>
+                </label>
+              ))
+            }
+          </div>
+          <label class="field">
+            <span>Druga boja ili kombinacija (opciono)</span>
+            <input type="text" name="drugaBoja" placeholder="npr. lila sa srebrnim perlama" maxlength="80" />
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="n">3</span> Nošenje</legend>
+          <div class="options pills">
+            {
+              (Object.keys(nosenja) as (keyof typeof nosenja)[]).map((k, i) => (
+                <label class="opt pill">
+                  <input type="radio" name="nosenje" value={k} checked={i === 0} />
+                  <span class="opt-t">{nosenja[k]}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="n">4</span> Metalni detalji</legend>
+          <p class="hint">Lanac, karike i pločica {site.plate}.</p>
+          <div class="options pills">
+            {
+              (Object.keys(metali) as (keyof typeof metali)[]).map((k, i) => (
+                <label class="opt pill">
+                  <input type="radio" name="metal" value={k} checked={i === 0} />
+                  <span class:list={['metal-dot', k]} aria-hidden="true" />
+                  <span class="opt-t">{metali[k]}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="n">5</span> Postava</legend>
+          <div class="options pills">
+            {
+              postave.map((p, i) => (
+                <label class="opt pill">
+                  <input type="radio" name="postava" value={p.id} checked={i === 0} />
+                  {p.hex && <span class="satin" style={`--s: ${p.hex}`} aria-hidden="true" />}
+                  <span class="opt-t">{p.label}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="n">6</span> Još nešto</legend>
+          <label class="field">
+            <span>Za koju priliku (opciono)</span>
+            <select name="prilika">
+              <option value="">Bez posebne prilike</option>
+              {Object.entries(prilike).map(([k, v]) => <option value={k}>{v}</option>)}
+              <option value="poklon">Poklon</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Napomena (opciono)</span>
+            <textarea name="napomena" rows="3" maxlength="400" placeholder="Datum kad ti treba, boja haljine, ideja…"></textarea>
+          </label>
+        </fieldset>
+
+        <div class="send">
+          <button class="btn btn-ruby" type="submit">Pošalji upit</button>
+          <p>Otvoriće se prozor sa gotovom porukom. Kopiraš je i pošalješ nam na Instagramu.</p>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <PoZelji />
+</Layout>
+
+<script>
+  import { bagSvg, mix, type BagOblik, type BagNosenje, type BagMetal } from '../lib/bag';
+  import { perle, postave, nosenja, metali } from '../data/perle';
+  import { oblici, prilike, getTorbica } from '../data/torbice';
+
+  const form = document.querySelector<HTMLFormElement>('[data-konfig]');
+  const preview = document.querySelector<HTMLElement>('[data-preview]');
+  const sum = (k: string) => document.querySelector<HTMLElement>(`[data-s="${k}"]`);
+
+  const val = (name: string) => (form?.elements.namedItem(name) as RadioNodeList | HTMLInputElement | null)?.value ?? '';
+
+  function setRadio(name: string, value: string | null) {
+    if (!value || !form) return;
+    const input = form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`);
+    if (input) input.checked = true;
+  }
+
+  // Popuni iz linka (npr. sa stranice modela: ?model=fiona&oblik=preklop&boja=zelena).
+  const params = new URLSearchParams(location.search);
+  ['oblik', 'boja', 'nosenje', 'metal', 'postava'].forEach((k) => setRadio(k, params.get(k)));
+  const inspiracija = getTorbica(params.get('model') ?? '');
+
+  function state() {
+    const perla = perle.find((p) => p.id === val('boja')) ?? perle[0];
+    const postava = postave.find((p) => p.id === val('postava')) ?? postave[0];
+    return {
+      oblik: val('oblik') as BagOblik,
+      perla,
+      nosenje: val('nosenje') as BagNosenje,
+      metal: val('metal') as BagMetal,
+      postava,
+      drugaBoja: val('drugaBoja').trim(),
+      prilika: val('prilika'),
+      napomena: val('napomena').trim(),
+    };
+  }
+
+  function render() {
+    const s = state();
+    if (preview) {
+      preview.innerHTML = bagSvg({
+        oblik: s.oblik,
+        boja: s.perla.hex,
+        boja2: s.perla.hex2,
+        nosenje: s.nosenje,
+        metal: s.metal,
+        postava: s.postava.hex ?? mix(s.perla.hex, '#000000', 0.35),
+        id: 'live',
+      });
+    }
+    sum('oblik')!.textContent = oblici[s.oblik];
+    sum('boja')!.textContent = s.drugaBoja ? `${s.drugaBoja} (kao osnova: ${s.perla.label.toLowerCase()})` : s.perla.label;
+    sum('nosenje')!.textContent = nosenja[s.nosenje];
+    sum('metal')!.textContent = metali[s.metal];
+    sum('postava')!.textContent = s.postava.label;
+
+    const q = new URLSearchParams({ oblik: s.oblik, boja: s.perla.id, nosenje: s.nosenje, metal: s.metal, postava: s.postava.id });
+    if (inspiracija) q.set('model', inspiracija.slug);
+    history.replaceState(null, '', `?${q}`);
+  }
+
+  function message() {
+    const s = state();
+    const prilikaLabel = s.prilika === 'poklon' ? 'Poklon' : (prilike as Record<string, string>)[s.prilika];
+    const lines = [
+      'Zdravo! Želela bih torbicu po meri:',
+      `- Oblik: ${oblici[s.oblik]}`,
+      `- Perle: ${s.drugaBoja || s.perla.label}${s.drugaBoja ? ` (osnova: ${s.perla.label.toLowerCase()})` : ''}`,
+      `- Nošenje: ${nosenja[s.nosenje]}`,
+      `- Metalni detalji: ${metali[s.metal].toLowerCase()}`,
+      `- Postava: ${s.postava.label.toLowerCase()}`,
+    ];
+    if (prilikaLabel) lines.push(`- Prilika: ${prilikaLabel}`);
+    if (inspiracija) lines.push(`- Inspiracija: model ${inspiracija.name}`);
+    if (s.napomena) lines.push(`Napomena: ${s.napomena}`);
+    lines.push('Možete li mi poslati cenu i rok izrade?');
+    return lines.join('\n');
+  }
+
+  form?.addEventListener('change', render);
+  form?.addEventListener('input', (e) => {
+    if ((e.target as HTMLElement).getAttribute('name') === 'drugaBoja') render();
+  });
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    window.dispatchEvent(
+      new CustomEvent('upit:open', { detail: { title: 'Tvoja torbica', message: message() } }),
+    );
+  });
+
+  render();
+</script>
+
+<style>
+  .konfig {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+    padding-bottom: var(--space-xl);
+  }
+
+  .stage-sticky {
+    position: sticky;
+    top: 6rem;
+  }
+
+  .preview {
+    aspect-ratio: 1;
+    border-radius: 999px 999px 12px 12px / 50% 50% 12px 12px;
+    background:
+      radial-gradient(ellipse at 50% 85%, rgb(255 255 255 / 0.55), transparent 60%),
+      var(--lining);
+    padding: 3% 3% 1%;
+  }
+  .preview :global(svg) {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .summary {
+    margin: 1.25rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.75rem 1.25rem;
+  }
+  .summary dt {
+    font-size: var(--step--1);
+    color: var(--plum-soft);
+  }
+  .summary dd {
+    margin: 0.1rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0 0 2rem;
+    min-width: 0;
+  }
+  fieldset + fieldset {
+    padding-top: 1.75rem;
+    background: radial-gradient(circle, var(--gold) 0 1.6px, transparent 2.2px) repeat-x 0 0 / 11px 6px;
+  }
+
+  /* Plutajuća legenda se ponaša kao običan sadržaj, pa razdelnik ostaje iznad nje */
+  legend {
+    float: left;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    padding: 0;
+    margin-bottom: 1rem;
+  }
+  .n {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    font-size: 1rem;
+    font-style: italic;
+    color: #45330a;
+    background:
+      radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.75) 0 10%, rgb(255 255 255 / 0) 26%),
+      radial-gradient(circle, #e8d08e 0 55%, #b08d3c 100%);
+  }
+
+  legend + * {
+    clear: both;
+  }
+
+  .hint {
+    margin: -0.5rem 0 0.9rem;
+    font-size: 0.95rem;
+    color: var(--plum-soft);
+  }
+
+  .options {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .opt {
+    position: relative;
+    cursor: pointer;
+  }
+  .opt input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Oblik */
+  .shapes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .shape {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    padding: 0.6rem 0.4rem 0.8rem;
+    border-radius: 10px;
+    border: 1.5px solid rgb(59 35 48 / 0.18);
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .shape-ico {
+    width: 100%;
+    max-width: 6rem;
+    aspect-ratio: 1;
+  }
+  .shape-ico :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  .opt-t {
+    font-size: 0.98rem;
+    line-height: 1.25;
+  }
+  .shape .opt-t {
+    margin-top: 0.2rem;
+    font-weight: 500;
+  }
+  .opt-d {
+    font-size: 0.82rem;
+    color: var(--plum-soft);
+    line-height: 1.3;
+    margin-top: 0.15rem;
+  }
+
+  /* Perle */
+  .beads {
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  }
+  .bead-opt {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+    border-radius: 999px;
+    border: 1.5px solid rgb(59 35 48 / 0.18);
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .bead-opt .bead {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .bead-opt .opt-t {
+    font-size: 0.92rem;
+  }
+
+  /* Pilule */
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.45rem 1.1rem;
+    border-radius: 999px;
+    border: 1.5px solid rgb(59 35 48 / 0.18);
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+
+  .metal-dot,
+  .satin {
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+  }
+  .metal-dot.zlatni {
+    background: linear-gradient(135deg, #b8923e, #f1dc9c 50%, #b8923e);
+  }
+  .metal-dot.srebrni {
+    background: linear-gradient(135deg, #a9aeb5, #f3f5f7 50%, #a9aeb5);
+  }
+  .satin {
+    background: linear-gradient(135deg, var(--s), color-mix(in srgb, var(--s) 70%, white) 50%, var(--s));
+  }
+
+  .opt:hover {
+    border-color: rgb(59 35 48 / 0.45);
+  }
+  .opt:has(input:checked) {
+    border-color: var(--plum);
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: inset 0 0 0 1px var(--plum);
+  }
+  .opt:has(input:focus-visible) {
+    outline: 2px solid var(--ruby);
+    outline-offset: 2px;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    color: var(--plum-soft);
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    font: inherit;
+    font-size: 1rem;
+    color: var(--plum);
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid rgb(176 141 60 / 0.55);
+    border-radius: var(--radius);
+    background: #fff;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--ruby);
+  }
+
+  .send {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    padding-top: 1.5rem;
+    background: radial-gradient(circle, var(--gold) 0 1.6px, transparent 2.2px) repeat-x 0 0 / 11px 6px;
+  }
+  .send p {
+    font-size: 0.95rem;
+    color: var(--plum-soft);
+    max-width: 30rem;
+  }
+
+  @media (max-width: 900px) {
+    .konfig {
+      grid-template-columns: 1fr;
+    }
+    /* Na telefonu se lepi ceo blok sa prikazom, dok se bira ispod njega */
+    .stage {
+      position: sticky;
+      top: 4.5rem;
+      z-index: 5;
+      margin-inline: -1.25rem;
+      padding-inline: 1.25rem;
+      background: var(--satin);
+      border-bottom: 1px solid rgb(176 141 60 / 0.28);
+      box-shadow: 0 10px 20px -16px rgb(59 35 48 / 0.4);
+    }
+    .stage-sticky {
+      position: static;
+      display: grid;
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      gap: 1rem;
+      align-items: center;
+      padding: 0.6rem 0;
+    }
+    .preview {
+      padding: 4%;
+    }
+    .summary {
+      margin: 0;
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+    .summary div {
+      display: flex;
+      gap: 0.4rem;
+      align-items: baseline;
+      min-width: 0;
+    }
+    .summary dt::after {
+      content: ':';
+    }
+    .summary dd {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shapes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,24 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import Kolekcija from '../components/Kolekcija.astro';
+import PrilikeTeaser from '../components/PrilikeTeaser.astro';
+import NapraviTeaser from '../components/NapraviTeaser.astro';
+import ONama from '../components/ONama.astro';
+import BlogTeaser from '../components/BlogTeaser.astro';
+import Pitanja from '../components/Pitanja.astro';
+import Kontakt from '../components/Kontakt.astro';
+import { faq } from '../data/faq';
+import { faqLd } from '../lib/seo';
+---
+
+<Layout jsonLd={[faqLd(faq)]}>
+  <Hero />
+  <Kolekcija />
+  <NapraviTeaser />
+  <PrilikeTeaser />
+  <ONama />
+  <BlogTeaser />
+  <Pitanja />
+  <Kontakt />
+</Layout>

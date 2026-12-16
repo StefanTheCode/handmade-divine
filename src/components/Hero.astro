@@ -1,0 +1,107 @@
+---
+import { Picture } from 'astro:assets';
+import BeadArch from './BeadArch.astro';
+import TrustStrip from './TrustStrip.astro';
+import { torbice } from '../data/torbice';
+
+const rosie = torbice.find((t) => t.slug === 'rosie')!;
+---
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Torbice od perlica, nanizane rukom</h1>
+      <p class="lede">
+        Svaki model ima svoje ime i svoju priču. Izaberi iz kolekcije ili zamisli svoju, u bojama po tvojoj želji.
+      </p>
+      <div class="actions">
+        <a class="btn btn-ruby" href="/kolekcija/">Pogledaj kolekciju</a>
+        <a class="btn btn-line" href="/napravi-svoju/">Napravi svoju</a>
+      </div>
+    </div>
+
+    <BeadArch class="hero-arch">
+      <Picture
+        src={rosie.image}
+        alt={rosie.alt}
+        widths={[420, 640, 900]}
+        sizes="(max-width: 860px) 80vw, 34rem"
+        formats={['avif', 'webp']}
+        loading="eager"
+        fetchpriority="high"
+        style={`object-position: ${rosie.focus}`}
+      />
+      <a class="plate" slot="plate" href={`/kolekcija/${rosie.slug}/`}>{rosie.name}</a>
+    </BeadArch>
+  </div>
+
+  <div class="wrap trust-wrap">
+    <TrustStrip />
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(2.5rem, 2rem + 4vw, 5.5rem) clamp(2.5rem, 2rem + 3vw, 4.5rem);
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(2rem, 1rem + 5vw, 6rem);
+  }
+
+  h1 {
+    font-size: var(--step-5);
+    font-weight: 450;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 96;
+    max-width: 11ch;
+  }
+
+  .lede {
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    line-height: 1.5;
+    max-width: 30rem;
+    color: var(--plum-soft);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: var(--space-l);
+  }
+
+  .hero-arch {
+    width: min(100%, 30rem);
+    justify-self: end;
+  }
+  .hero-arch :global(a.plate) {
+    text-decoration: none;
+  }
+
+  .trust-wrap {
+    margin-top: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+    padding-top: var(--space-l);
+    background: radial-gradient(circle, var(--gold) 0 1.6px, transparent 2.2px) repeat-x 0 0 / 11px 6px;
+  }
+
+  @media (max-width: 860px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-arch {
+      justify-self: center;
+      width: min(100%, 24rem);
+      order: -1;
+    }
+    h1 {
+      max-width: 12ch;
+    }
+  }
+</style>

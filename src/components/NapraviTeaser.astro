@@ -1,0 +1,104 @@
+---
+import { bagSvg, mix } from '../lib/bag';
+import { perle } from '../data/perle';
+import { site } from '../data/site';
+
+const primeri = [
+  { oblik: 'preklop', boja: 'zelena', nosenje: 'perle', metal: 'zlatni' },
+  { oblik: 'pismo', boja: 'biserna', nosenje: 'lanac', metal: 'zlatni' },
+  { oblik: 'rucka', boja: 'rubin', nosenje: 'oba', metal: 'srebrni' },
+] as const;
+
+const svgs = primeri.map((p, i) => {
+  const perla = perle.find((x) => x.id === p.boja)!;
+  return bagSvg({
+    oblik: p.oblik,
+    boja: perla.hex,
+    boja2: perla.hex2,
+    nosenje: p.nosenje,
+    metal: p.metal,
+    postava: mix(perla.hex, '#000000', 0.35),
+    id: `teaser-${i}`,
+  });
+});
+---
+
+<section class="section napravi" aria-labelledby="napravi-naslov">
+  <div class="wrap grid">
+    <div class="copy">
+      <h2 id="napravi-naslov">Napravi svoju torbicu</h2>
+      <p>
+        Izaberi oblik, boju perli, ručku ili lanac i postavu, i odmah vidi kako izgleda. Kad ti se dopadne, pošalji nam
+        upit sa jednim klikom. Izrada traje {site.productionDays} dana.
+      </p>
+      <a class="btn btn-ruby" href="/napravi-svoju/">Kreni sa izborom</a>
+    </div>
+
+    <ul class="bags" role="list" aria-hidden="true">
+      {
+        svgs.map((svg) => (
+          <li set:html={svg} />
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .napravi {
+    background: var(--lining);
+    overflow: hidden;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+
+  h2 {
+    font-size: var(--step-4);
+  }
+
+  .copy p {
+    margin-top: var(--space-s);
+    color: var(--plum-soft);
+    max-width: 32rem;
+  }
+
+  .copy .btn {
+    margin-top: var(--space-l);
+  }
+
+  .bags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .bags li {
+    margin-inline: -6%;
+  }
+  .bags li:nth-child(2) {
+    transform: translateY(1.5rem);
+  }
+
+  .bags :global(svg) {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .bags {
+      order: -1;
+    }
+  }
+</style>

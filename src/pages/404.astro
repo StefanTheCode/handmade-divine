@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Stranica nije pronađena | Handmade Divine" description="Ova stranica ne postoji.">
+  <div class="wrap nf">
+    <h1>Ova stranica ne postoji</h1>
+    <p>Možda je link pogrešno prekucan ili je stranica premeštena. Kolekcija i blog su tu gde su uvek bili.</p>
+    <div class="actions">
+      <a class="btn btn-ruby" href="/kolekcija/">Kolekcija</a>
+      <a class="btn btn-line" href="/">Početna</a>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .nf {
+    padding-block: var(--space-xl);
+    max-width: 40rem;
+  }
+  h1 {
+    font-size: var(--step-5);
+    font-weight: 450;
+  }
+  p {
+    margin-top: var(--space-m);
+    color: var(--plum-soft);
+    font-size: var(--step-1);
+  }
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: var(--space-l);
+  }
+</style>

@@ -1,0 +1,110 @@
+---
+import { site, instagramUrl, whatsappUrl, viberUrl } from '../data/site';
+import { prilikeStrane } from '../data/prilike';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div class="brand">
+      <p class="wordmark">Handmade Divine</p>
+      <p>{site.tagline}. Izrada personalizovane torbice traje {site.productionDays} dana.</p>
+    </div>
+
+    <nav aria-label="Torbice">
+      <p class="col-title">Torbice</p>
+      <ul>
+        <li><a href="/kolekcija/">Kolekcija</a></li>
+        <li><a href="/napravi-svoju/">Napravi svoju</a></li>
+        {prilikeStrane.map((p) => <li><a href={`/${p.slug}/`}>{p.title}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav aria-label="Više">
+      <p class="col-title">Više</p>
+      <ul>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/#pitanja">Česta pitanja</a></li>
+        <li><a href="/#kontakt">Kontakt</a></li>
+        <li><a href="/rss.xml">RSS</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <p class="col-title">Piši nam</p>
+      <ul>
+        <li><a href={instagramUrl} target="_blank" rel="noopener">Instagram @{site.instagram}</a></li>
+        {whatsappUrl && <li><a href={whatsappUrl} target="_blank" rel="noopener">WhatsApp</a></li>}
+        {viberUrl && <li><a href={viberUrl}>Viber</a></li>}
+        {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+      </ul>
+    </div>
+  </div>
+  <div class="wrap legal">
+    <p>© {year} {site.name}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-xl) 2rem;
+    font-size: 0.98rem;
+    color: var(--plum-soft);
+    background: radial-gradient(circle, var(--gold) 0 1.6px, transparent 2.2px) repeat-x 0 0 / 11px 6px;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: 1.4fr repeat(3, 1fr);
+    gap: 2.5rem;
+  }
+
+  .wordmark {
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--plum);
+    margin-bottom: 0.75rem;
+  }
+
+  .brand p:last-child {
+    max-width: 22rem;
+  }
+
+  .col-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--plum);
+    margin-bottom: 0.6rem;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  a {
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--plum);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .legal {
+    margin-top: var(--space-l);
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 860px) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+    }
+    .brand {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

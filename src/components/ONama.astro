@@ -1,0 +1,144 @@
+---
+import { Picture } from 'astro:assets';
+import { instagramUrl } from '../data/site';
+import { utisci } from '../data/utisci';
+import { torbice } from '../data/torbice';
+
+const alex = torbice.find((t) => t.slug === 'alex')!;
+---
+
+<section class="section o-nama" id="o-nama" aria-labelledby="o-nama-naslov">
+  <div class="wrap grid">
+    <div class="photo">
+      <Picture
+        src={alex.image}
+        alt="Detalj braon torbice od perlica sa pločicom Divine Bags"
+        widths={[420, 640, 860]}
+        sizes="(max-width: 860px) 92vw, 30rem"
+        formats={['avif', 'webp']}
+        loading="lazy"
+        style="object-position: 50% 82%"
+      />
+    </div>
+
+    <div class="text">
+      <h2 id="o-nama-naslov">O nama</h2>
+      <p>
+        Handmade Divine je mali brend ručno rađenih torbica od perlica. Svaka torbica nastaje ručno, perlica po
+        perlica, i nosi pločicu Divine Bags.
+      </p>
+      <p>
+        Modeli dobijaju imena po onome što ih je inspirisalo: puni mesec za Eclipsiju, letnje more za Cocoa Coast,
+        noć posle žurke za The Afterparty.
+      </p>
+
+      <div class="utisci" aria-labelledby="utisci-naslov">
+        <h3 id="utisci-naslov">Utisci kupaca</h3>
+        {
+          utisci.length > 0 ? (
+            <ul role="list">
+              {utisci.map((u) => (
+                <li>
+                  <blockquote>
+                    <p>{u.text}</p>
+                  </blockquote>
+                  <p class="who">
+                    {u.author}
+                    {u.model && <span>, {u.model}</span>}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>Utiske dama koje već nose Divine Bags čuvamo u highlightu Utisci na našem Instagramu.</p>
+          )
+        }
+        <a class="btn btn-line" href={instagramUrl} target="_blank" rel="noopener">Pogledaj utiske na Instagramu</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+    align-items: center;
+  }
+
+  .photo {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--lining-deep);
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  h2 {
+    font-size: var(--step-4);
+  }
+
+  .text > p {
+    margin-top: var(--space-m);
+    max-width: 34rem;
+    font-size: 1.125rem;
+  }
+
+  .utisci {
+    margin-top: var(--space-l);
+    padding-top: var(--space-l);
+    background: radial-gradient(circle, var(--gold) 0 1.6px, transparent 2.2px) repeat-x 0 0 / 11px 6px;
+  }
+
+  .utisci h3 {
+    font-size: var(--step-2);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .utisci > p {
+    margin-top: 0.6rem;
+    color: var(--plum-soft);
+    max-width: 30rem;
+  }
+
+  .utisci ul {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  blockquote {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.25rem;
+    line-height: 1.45;
+  }
+
+  .who {
+    margin-top: 0.35rem;
+    font-size: var(--step--1);
+    color: var(--plum-soft);
+  }
+
+  .utisci .btn {
+    margin-top: var(--space-m);
+  }
+
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .photo {
+      max-width: 26rem;
+    }
+  }
+</style>

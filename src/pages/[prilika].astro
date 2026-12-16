@@ -1,0 +1,176 @@
+---
+// Stranice po prilikama: /torbice-za-maturu/, /torbice-za-svadbu/, /torbica-kao-poklon/
+import { getEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ModelCard from '../components/ModelCard.astro';
+import Pitanja from '../components/Pitanja.astro';
+import { prilikeStrane, type PrilikaStrana } from '../data/prilike';
+import { torbice, getTorbica } from '../data/torbice';
+import { site } from '../data/site';
+import { breadcrumbLd, faqLd } from '../lib/seo';
+
+export function getStaticPaths() {
+  return prilikeStrane.map((p) => ({ params: { prilika: p.slug }, props: { p } }));
+}
+
+interface Props {
+  p: PrilikaStrana;
+}
+const { p } = Astro.props;
+
+const modeli = p.prilika ? torbice.filter((t) => t.prilike.includes(p.prilika!)) : torbice;
+const cover = getTorbica(p.coverModel)!;
+const crumbs = [{ href: `/${p.slug}/`, label: p.title }];
+const post = p.blog ? await getEntry('blog', p.blog) : undefined;
+const ostale = prilikeStrane.filter((x) => x.slug !== p.slug);
+---
+
+<Layout
+  title={p.metaTitle}
+  description={p.metaDescription}
+  ogImage={cover.image}
+  jsonLd={[breadcrumbLd(Astro.site, crumbs), faqLd(p.faq)]}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <Breadcrumbs items={crumbs} />
+      <h1>{p.title}</h1>
+      <p class="lede">{p.intro}</p>
+      <div class="actions">
+        <a class="btn btn-ruby" href="/napravi-svoju/">Napravi svoju</a>
+        <button class="btn btn-line ask" type="button" data-model="">Pošalji upit</button>
+      </div>
+    </header>
+
+    <section aria-labelledby="modeli-naslov" class="modeli">
+      <h2 id="modeli-naslov" class="visually-hidden">Modeli</h2>
+      <ul class="card-grid" role="list">
+        {
+          modeli.map((t, i) => (
+            <li>
+              <ModelCard t={t} eager={i < 4} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="saveti" aria-labelledby="saveti-naslov">
+      <h2 id="saveti-naslov">Kako izabrati</h2>
+      <div class="saveti-grid">
+        {
+          p.saveti.map((s) => (
+            <div class="savet">
+              <h3>{s.naslov}</h3>
+              <p>{s.tekst}</p>
+            </div>
+          ))
+        }
+      </div>
+      {
+        post && (
+          <p class="more">
+            Opširnije na blogu: <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+          </p>
+        )
+      }
+    </section>
+  </div>
+
+  <Pitanja items={p.faq} lead={`Izrada personalizovane torbice traje ${site.productionDays} dana.`} id="pitanja-prilika" />
+
+  <div class="wrap">
+    <nav class="ostale" aria-label="Druge prilike">
+      <p>Pogledaj i:</p>
+      <ul role="list">
+        {
+          ostale.map((o) => (
+            <li>
+              <a class="chip" href={`/${o.slug}/`}>
+                {o.title}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a class="chip" href="/kolekcija/">Cela kolekcija</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</Layout>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: var(--space-l);
+  }
+
+  .modeli {
+    padding-block: var(--space-m) var(--space-xl);
+  }
+
+  .saveti {
+    padding-bottom: var(--space-xl);
+  }
+  .saveti h2 {
+    font-size: var(--step-4);
+  }
+  .saveti-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem clamp(1.5rem, 1rem + 2vw, 3rem);
+    margin-top: var(--space-l);
+  }
+  .savet {
+    padding-top: 1.25rem;
+    background: radial-gradient(circle, var(--gold) 0 1.6px, transparent 2.2px) repeat-x 0 0 / 11px 6px;
+  }
+  .savet h3 {
+    font-size: var(--step-2);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .savet p {
+    margin-top: 0.6rem;
+    color: var(--plum-soft);
+  }
+  .more {
+    margin-top: var(--space-l);
+    font-size: 1.05rem;
+  }
+  .more a {
+    color: var(--ruby);
+    text-underline-offset: 0.2em;
+  }
+
+  .ostale {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  .ostale p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.2rem;
+  }
+  .ostale ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (max-width: 860px) {
+    .saveti-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

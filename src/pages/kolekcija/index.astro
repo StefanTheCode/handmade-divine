@@ -1,0 +1,218 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ModelCard from '../../components/ModelCard.astro';
+import { torbice, prilike, bojeGrupe, type BojaGrupa } from '../../data/torbice';
+import { breadcrumbLd } from '../../lib/seo';
+
+const crumbs = [{ href: '/kolekcija/', label: 'Kolekcija' }];
+
+// Boja za dugme filtera: prvi model iz grupe.
+const groupSwatch = (g: BojaGrupa) => torbice.find((t) => t.bojaGrupa === g)?.swatch ?? '#ccc';
+const usedGroups = (Object.keys(bojeGrupe) as BojaGrupa[]).filter((g) => torbice.some((t) => t.bojaGrupa === g));
+
+const itemList = {
+  '@type': 'ItemList',
+  itemListElement: torbice.map((t, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: Astro.site ? new URL(`/kolekcija/${t.slug}/`, Astro.site).href : `/kolekcija/${t.slug}/`,
+    name: t.name,
+  })),
+};
+---
+
+<Layout
+  title="Kolekcija torbica od perlica | Handmade Divine"
+  description={`${torbice.length} ručno rađenih torbica od perlica: crne, biserne, roze, crvene, zelene i druge. Filtriraj po prilici i boji, cena na upit.`}
+  jsonLd={[breadcrumbLd(Astro.site, crumbs), itemList]}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <Breadcrumbs items={crumbs} />
+      <h1>Kolekcija</h1>
+      <p class="lede">
+        Svaki model ima svoje ime. Cena je na upit, a svaki možemo izraditi i u drugoj boji ili sa drugom ručkom.
+      </p>
+    </header>
+
+    <div class="filters" data-filters>
+      <div class="group" role="group" aria-labelledby="f-prilika">
+        <p id="f-prilika" class="group-label">Prilika</p>
+        <div class="chips">
+          <button class="chip" type="button" data-filter="prilika" data-value="" aria-pressed="true">Sve</button>
+          {
+            Object.entries(prilike).map(([k, v]) => (
+              <button class="chip" type="button" data-filter="prilika" data-value={k} aria-pressed="false">
+                {v}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <div class="group" role="group" aria-labelledby="f-boja">
+        <p id="f-boja" class="group-label">Boja</p>
+        <div class="chips">
+          <button class="chip" type="button" data-filter="boja" data-value="" aria-pressed="true">Sve</button>
+          {
+            usedGroups.map((g) => (
+              <button class="chip" type="button" data-filter="boja" data-value={g} aria-pressed="false">
+                <span class="bead" style={`--c: ${groupSwatch(g)}`} aria-hidden="true" />
+                {bojeGrupe[g]}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <p class="count" role="status" aria-live="polite" data-count>Prikazano svih {torbice.length} modela</p>
+    </div>
+
+    <ul class="card-grid" role="list" data-grid>
+      {
+        torbice.map((t, i) => (
+          <li>
+            <ModelCard t={t} headingLevel="h2" eager={i < 4} />
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="empty" data-empty hidden>
+      <p>Za ovaj izbor još nemamo model u kolekciji. Napravi svoju torbicu u boji koju želiš.</p>
+      <a class="btn btn-ruby" href="/napravi-svoju/">Napravi svoju</a>
+    </div>
+
+    <aside class="band" aria-label="Napravi svoju">
+      <p>Ne vidiš svoju boju? Izaberi oblik, perle i ručku i pošalji nam gotov opis.</p>
+      <a class="btn btn-ruby" href="/napravi-svoju/">Napravi svoju torbicu</a>
+    </aside>
+  </div>
+</Layout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-filters]');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-grid] > li')];
+  const countEl = document.querySelector<HTMLElement>('[data-count]');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  const state: Record<string, string> = { prilika: '', boja: '' };
+
+  const params = new URLSearchParams(location.search);
+  state.prilika = params.get('prilika') ?? '';
+  state.boja = params.get('boja') ?? '';
+
+  function apply() {
+    root?.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(state[b.dataset.filter!] === b.dataset.value));
+    });
+    let shown = 0;
+    for (const li of cards) {
+      const card = li.querySelector<HTMLElement>('.model-card');
+      const okP = !state.prilika || (card?.dataset.prilike ?? '').split(' ').includes(state.prilika);
+      const okB = !state.boja || card?.dataset.boja === state.boja;
+      li.hidden = !(okP && okB);
+      if (!li.hidden) shown++;
+    }
+    if (countEl) {
+      countEl.textContent =
+        shown === cards.length ? `Prikazano svih ${cards.length} modela` : `Prikazano ${shown} od ${cards.length} modela`;
+    }
+    if (empty) empty.hidden = shown > 0;
+
+    const q = new URLSearchParams();
+    if (state.prilika) q.set('prilika', state.prilika);
+    if (state.boja) q.set('boja', state.boja);
+    const qs = q.toString();
+    history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+  }
+
+  root?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+    if (!b) return;
+    state[b.dataset.filter!] = b.dataset.value ?? '';
+    apply();
+  });
+
+  apply();
+</script>
+
+<style>
+  .filters {
+    display: grid;
+    gap: 1rem;
+    padding-block: 1.25rem 1.5rem;
+    margin-bottom: var(--space-l);
+    background: radial-gradient(circle, var(--gold) 0 1.6px, transparent 2.2px) repeat-x 0 100% / 11px 6px;
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .group-label {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-style: italic;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .count {
+    font-size: var(--step--1);
+    color: var(--plum-soft);
+  }
+
+  .empty {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    padding: var(--space-l) 0;
+  }
+  .empty[hidden] {
+    display: none;
+  }
+
+  .band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-block: var(--space-xl);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: 10px;
+    background: var(--lining);
+  }
+  .band p {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.25;
+    max-width: 30ch;
+  }
+
+  @media (max-width: 640px) {
+    .group {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+    .chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin-inline: -1.25rem;
+      padding-inline: 1.25rem;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar {
+      display: none;
+    }
+    .chip {
+      flex: none;
+    }
+  }
+</style>

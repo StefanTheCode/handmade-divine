@@ -1,0 +1,389 @@
+/* Handmade Divine: osnovni stil
+   Paleta je uzeta iz same torbice: satenska postava, tamna šljiva,
+   zlatna pločica "Divine Bags" i rubin perlice. */
+
+:root {
+  --satin: #f5e6e3;      /* pozadina: satenska postava */
+  --lining: #ecd5d0;     /* druga površina */
+  --lining-deep: #e2c4be;
+  --plum: #3b2330;       /* tekst */
+  --plum-soft: #654856;  /* sporedni tekst */
+  --gold: #b08d3c;       /* perlice-linije, pločica */
+  --gold-ink: #6f5416;   /* zlatni tekst na svetlom */
+  --ruby: #8e1630;       /* glavno dugme */
+  --ruby-deep: #6f0f24;
+
+  --font-display: 'Bodoni Moda Variable', 'Bodoni 72', Didot, Georgia, serif;
+  --font-body: 'Jost Variable', 'Futura', 'Century Gothic', system-ui, sans-serif;
+
+  /* tipografska skala (kvarta, 4:3) */
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.4rem;
+  --step-2: 1.875rem;
+  --step-3: clamp(2.1rem, 1.6rem + 2vw, 2.5rem);
+  --step-4: clamp(2.6rem, 1.8rem + 3.4vw, 3.35rem);
+  --step-5: clamp(3rem, 1.6rem + 5.6vw, 5.4rem);
+
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2.5rem;
+  --space-xl: clamp(4rem, 3rem + 5vw, 7.5rem);
+
+  --wrap: 72rem;
+  --radius: 6px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--satin);
+  color: var(--plum);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  font-weight: 400;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.08;
+  margin: 0;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ruby);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.wrap {
+  width: min(100% - 2.5rem, var(--wrap));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--space-xl);
+}
+
+.section-head {
+  max-width: 38rem;
+}
+
+.section-head h2 {
+  font-size: var(--step-4);
+}
+
+.section-head p {
+  margin-top: var(--space-s);
+  color: var(--plum-soft);
+  max-width: 34rem;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--plum);
+  color: var(--satin);
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius);
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Dugmad */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3rem;
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font: inherit;
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.btn-ruby {
+  background: var(--ruby);
+  color: #fff;
+}
+.btn-ruby:hover {
+  background: var(--ruby-deep);
+}
+
+.btn-line {
+  border-color: var(--plum);
+  color: var(--plum);
+  background: transparent;
+}
+.btn-line:hover {
+  background: var(--plum);
+  color: var(--satin);
+}
+
+.btn-satin {
+  background: var(--satin);
+  color: var(--plum);
+}
+.btn-satin:hover {
+  background: #fff;
+}
+
+.btn svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+
+/* Perlica: krug sa odsjajem, boja dolazi iz --c (i --c2 za prelivajuće) */
+.bead {
+  --c2: var(--c);
+  display: inline-block;
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.85) 0 11%, rgb(255 255 255 / 0) 22%),
+    radial-gradient(circle at 60% 65%, var(--c2) 0 18%, rgb(0 0 0 / 0) 55%),
+    radial-gradient(circle at 50% 50%, var(--c) 0 58%, color-mix(in srgb, var(--c) 62%, black) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(59 35 48 / 0.25);
+}
+
+/* Pločica: kao zlatna pločica "Divine Bags" na torbicama */
+.plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 3px;
+  background: linear-gradient(100deg, #c9a75a, #ecd9a2 45%, #c19d4e 70%, #e2c98a);
+  color: #45330a;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  box-shadow:
+    inset 0 0 0 1px rgb(111 84 22 / 0.35),
+    0 6px 18px -8px rgb(59 35 48 / 0.45);
+  white-space: nowrap;
+}
+.plate::before,
+.plate::after {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff6dc, #8c6d27 70%);
+  box-shadow: inset 0 0 0 1px rgb(69 51 10 / 0.4);
+}
+
+/* Da zaglavlje ne prekrije naslov kad se skoči na sekciju */
+[id] {
+  scroll-margin-top: 5rem;
+}
+
+html.menu-open {
+  overflow: hidden;
+}
+
+/* Zaglavlje podstranice */
+.page-head {
+  padding-block: clamp(2rem, 1.5rem + 2.5vw, 3.75rem) clamp(1.5rem, 1rem + 2vw, 2.5rem);
+}
+.page-head h1 {
+  margin-top: 1.1rem;
+  font-size: var(--step-5);
+  font-weight: 450;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'opsz' 96;
+  max-width: 16ch;
+}
+.page-head .lede {
+  margin-top: var(--space-m);
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--plum-soft);
+  max-width: 38rem;
+}
+
+/* Mreža kartica modela */
+.card-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr));
+  gap: clamp(2rem, 1.5rem + 1.5vw, 3rem) clamp(1rem, 0.5rem + 1.5vw, 2rem);
+}
+@media (max-width: 640px) {
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 0.9rem;
+  }
+}
+
+/* Dugmići-filteri */
+.chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  border: 1.5px solid rgb(59 35 48 / 0.25);
+  background: transparent;
+  color: var(--plum);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.chip:hover {
+  border-color: var(--plum);
+}
+.chip[aria-pressed='true'],
+.chip[aria-current='page'] {
+  background: var(--plum);
+  border-color: var(--plum);
+  color: var(--satin);
+}
+.chip .bead {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+/* Tekst članka */
+.prose {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  max-width: 40rem;
+}
+.prose > * + * {
+  margin-top: 1.15em;
+}
+.prose h2 {
+  margin-top: 2.2em;
+  font-size: var(--step-3);
+}
+.prose h3 {
+  margin-top: 1.8em;
+  font-size: var(--step-2);
+  font-style: italic;
+  font-weight: 400;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+.prose li + li {
+  margin-top: 0.4em;
+}
+.prose li::marker {
+  color: var(--gold-ink);
+}
+.prose a {
+  color: var(--ruby);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.prose a:hover {
+  text-decoration-thickness: 2px;
+}
+.prose strong {
+  font-weight: 600;
+}
+.prose blockquote {
+  margin-left: 0;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--gold);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid rgb(176 141 60 / 0.35);
+  vertical-align: top;
+}
+.prose th {
+  font-weight: 600;
+}

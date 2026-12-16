@@ -1,0 +1,109 @@
+---
+import { Picture } from 'astro:assets';
+import { prilikeStrane } from '../data/prilike';
+import { getTorbica } from '../data/torbice';
+---
+
+<section class="section prilike" aria-labelledby="prilike-naslov">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="prilike-naslov">Za tvoju priliku</h2>
+      <p>Saveti i modeli za maturu, svadbu i poklon.</p>
+    </div>
+
+    <ul class="cards" role="list">
+      {
+        prilikeStrane.map((p) => {
+          const t = getTorbica(p.coverModel)!;
+          return (
+            <li class="card">
+              <div class="photo">
+                <Picture
+                  src={t.image}
+                  alt=""
+                  widths={[360, 560, 760]}
+                  sizes="(max-width: 760px) 92vw, 30vw"
+                  formats={['avif', 'webp']}
+                  loading="lazy"
+                  style={`object-position: ${t.focus ?? 'center'}`}
+                />
+              </div>
+              <h3>
+                <a href={`/${p.slug}/`}>{p.title}</a>
+              </h3>
+              <p>{p.intro.split('. ')[0]}.</p>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cards {
+    list-style: none;
+    margin: var(--space-l) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 0.5rem + 2vw, 2rem);
+  }
+
+  .card {
+    position: relative;
+  }
+
+  .photo {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--lining-deep);
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+  @media (hover: hover) {
+    .card:hover .photo :global(img) {
+      transform: scale(1.03);
+    }
+  }
+
+  h3 {
+    margin-top: 1rem;
+    font-size: var(--step-2);
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .card:has(a:focus-visible) .photo {
+    outline: 2px solid var(--ruby);
+    outline-offset: 3px;
+  }
+  h3 a:focus-visible {
+    outline: none;
+  }
+
+  .card p {
+    margin-top: 0.4rem;
+    color: var(--plum-soft);
+    font-size: 0.98rem;
+  }
+
+  @media (max-width: 760px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+    .photo {
+      aspect-ratio: 16 / 10;
+    }
+  }
+</style>

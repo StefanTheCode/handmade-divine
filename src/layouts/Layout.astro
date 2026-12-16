@@ -1,0 +1,83 @@
+---
+import '@fontsource-variable/bodoni-moda/opsz.css';
+import '@fontsource-variable/bodoni-moda/opsz-italic.css';
+import '@fontsource-variable/jost/index.css';
+import '../styles/global.css';
+
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { site, instagramUrl } from '../data/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import UpitDialog from '../components/UpitDialog.astro';
+import defaultOg from '../assets/torbice/rosie.jpg';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: ImageMetadata;
+  ogType?: 'website' | 'article' | 'product';
+  /** Dodatni JSON-LD objekti za ovu stranicu (Product, Article, FAQPage, BreadcrumbList…). */
+  jsonLd?: Record<string, unknown>[];
+}
+
+const {
+  title = `${site.name} | ${site.tagline}`,
+  description = site.description,
+  ogImage = defaultOg,
+  ogType = 'website',
+  jsonLd = [],
+} = Astro.props;
+
+const og = await getImage({ src: ogImage, width: 1080, format: 'jpg', quality: 80 });
+const ogUrl = Astro.site ? new URL(og.src, Astro.site).href : og.src;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+
+const store = {
+  '@context': 'https://schema.org',
+  '@type': 'Store',
+  '@id': Astro.site ? new URL('/#store', Astro.site).href : undefined,
+  name: site.name,
+  description: site.description,
+  url: Astro.site?.href,
+  image: ogUrl,
+  sameAs: [instagramUrl],
+  ...(site.email ? { email: site.email } : {}),
+};
+const ld = [store, ...jsonLd.map((o) => ({ '@context': 'https://schema.org', ...o }))];
+---
+
+<!doctype html>
+<html lang="sr-Latn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href="/rss.xml" />
+    <meta name="theme-color" content="#f5e6e3" />
+
+    <meta property="og:type" content={ogType === 'product' ? 'product' : ogType} />
+    <meta property="og:locale" content="sr_RS" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogUrl} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#sadrzaj">Preskoči na sadržaj</a>
+    <Header />
+    <main id="sadrzaj">
+      <slot />
+    </main>
+    <Footer />
+    <UpitDialog />
+  </body>
+</html>

@@ -1,0 +1,422 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ModelCard from '../../components/ModelCard.astro';
+import Icon from '../../components/Icon.astro';
+import { torbice, type Torbica, beadStyle, oblici, prilike, slicni } from '../../data/torbice';
+import { prilikeStrane } from '../../data/prilike';
+import { modelUKonfigurator } from '../../data/perle';
+import { site } from '../../data/site';
+import { breadcrumbLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return torbice.map((t) => ({ params: { slug: t.slug }, props: { t } }));
+}
+
+interface Props {
+  t: Torbica;
+}
+const { t } = Astro.props;
+
+const crumbs = [
+  { href: '/kolekcija/', label: 'Kolekcija' },
+  { href: `/kolekcija/${t.slug}/`, label: t.name },
+];
+
+const photos = [{ image: t.image, alt: t.alt, focus: t.focus }, ...(t.gallery ?? []).map((g) => ({ ...g, focus: undefined }))];
+
+// Stranice prilika na koje ovaj model vodi.
+const prilikaLinks = prilikeStrane.filter((p) => p.prilika && t.prilike.includes(p.prilika));
+
+const konfigLink = `/napravi-svoju/?model=${t.slug}&oblik=${t.oblik}&boja=${modelUKonfigurator[t.slug]?.boja ?? ''}`;
+
+const productImages = await Promise.all(
+  photos.map(async (p) => {
+    const img = await getImage({ src: p.image, width: 1080, format: 'jpg' });
+    return Astro.site ? new URL(img.src, Astro.site).href : img.src;
+  }),
+);
+
+const product = {
+  '@type': 'Product',
+  name: `${t.name}, torbica od perlica`,
+  description: t.story ?? t.description,
+  image: productImages,
+  color: t.colorName,
+  material: 'Perle',
+  category: 'Torbice',
+  brand: { '@type': 'Brand', name: site.name },
+  url: Astro.site ? new URL(`/kolekcija/${t.slug}/`, Astro.site).href : undefined,
+};
+
+const similar = slicni(t, 4);
+---
+
+<Layout
+  title={`${t.name}: torbica od perlica, ${t.colorName} | ${site.name}`}
+  description={`${t.description} Ručno rađena torbica od perlica, cena na upit. Izrada ${site.productionDays.replace('⁠', '')} dana.`}
+  ogImage={t.image}
+  ogType="product"
+  jsonLd={[product, breadcrumbLd(Astro.site, crumbs)]}
+>
+  <div class="wrap">
+    <div class="crumbs"><Breadcrumbs items={crumbs} /></div>
+
+    <div class="product">
+      <div class="gallery" data-gallery>
+        <div class="main">
+          {
+            photos.map((p, i) => (
+              <figure class:list={['slide', { 'is-active': i === 0 }]} data-index={i}>
+                <Picture
+                  src={p.image}
+                  alt={p.alt}
+                  widths={[480, 720, 1080]}
+                  sizes="(max-width: 900px) 92vw, 36rem"
+                  formats={['avif', 'webp']}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : undefined}
+                  style={`object-position: ${p.focus ?? 'center'}`}
+                />
+              </figure>
+            ))
+          }
+          {
+            t.video && (
+              <figure class="slide" data-index={photos.length}>
+                <video src={t.video} muted loop playsinline controls preload="none" />
+              </figure>
+            )
+          }
+        </div>
+        {
+          (photos.length > 1 || t.video) && (
+            <div class="thumbs" role="group" aria-label="Fotografije">
+              {photos.map((p, i) => (
+                <button type="button" class="thumb" data-go={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  <Picture src={p.image} alt="" widths={[160]} sizes="5rem" formats={['avif', 'webp']} />
+                  <span class="visually-hidden">Fotografija {i + 1}</span>
+                </button>
+              ))}
+              {t.video && (
+                <button type="button" class="thumb video-thumb" data-go={photos.length} aria-pressed="false">
+                  <span aria-hidden="true">▶</span>
+                  <span class="visually-hidden">Video</span>
+                </button>
+              )}
+            </div>
+          )
+        }
+      </div>
+
+      <div class="info">
+        <div class="info-sticky">
+          <p class="kind">Torbica od perlica</p>
+          <h1>{t.name}</h1>
+          <p class="color">
+            <span class="bead" style={beadStyle(t)} aria-hidden="true"></span>
+            {t.colorName}
+          </p>
+
+          <p class="desc">{t.description}</p>
+          {t.story && <p class="story">{t.story}</p>}
+
+          <dl class="specs">
+            <div>
+              <dt>Oblik</dt>
+              <dd>{oblici[t.oblik]}</dd>
+            </div>
+            <div>
+              <dt>Nošenje</dt>
+              <dd>{t.nosenje}</dd>
+            </div>
+            {
+              t.dimenzije && (
+                <div>
+                  <dt>Dimenzije</dt>
+                  <dd>{t.dimenzije}</dd>
+                </div>
+              )
+            }
+            <div>
+              <dt>Za</dt>
+              <dd>{t.prilike.map((p) => prilike[p]).join(', ')}</dd>
+            </div>
+            <div>
+              <dt>Cena</dt>
+              <dd>Na upit</dd>
+            </div>
+          </dl>
+
+          <div class="actions">
+            <button class="btn btn-ruby ask" type="button" data-model={t.name}>Pitaj za cenu</button>
+            <a class="btn btn-line" href={konfigLink}>Napravi u drugoj boji</a>
+          </div>
+
+          <ul class="notes" role="list">
+            <li>
+              <Icon name="clock" />
+              <span>Izrada personalizovane torbice traje {site.productionDays} dana.</span>
+            </li>
+            <li>
+              <Icon name="hand" />
+              <span>Ručno nizana, sa pločicom {site.plate}.</span>
+            </li>
+            {
+              t.instagram && (
+                <li>
+                  <Icon name="instagram" />
+                  <a href={t.instagram} target="_blank" rel="noopener">
+                    Pogledaj {t.name} na Instagramu
+                  </a>
+                </li>
+              )
+            }
+          </ul>
+
+          {
+            prilikaLinks.length > 0 && (
+              <p class="related">
+                Pogledaj i:{' '}
+                {prilikaLinks.map((p, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    <a href={`/${p.slug}/`}>{p.title.toLowerCase()}</a>
+                  </>
+                ))}
+              </p>
+            )
+          }
+        </div>
+      </div>
+    </div>
+
+    <section class="similar" aria-labelledby="slicni-naslov">
+      <h2 id="slicni-naslov">Slični modeli</h2>
+      <ul class="card-grid" role="list">
+        {
+          similar.map((s) => (
+            <li>
+              <ModelCard t={s} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+    const slides = [...g.querySelectorAll<HTMLElement>('.slide')];
+    const thumbs = [...g.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    const go = (i: number) => {
+      slides.forEach((s, j) => s.classList.toggle('is-active', j === i));
+      thumbs.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+      slides.forEach((s, j) => {
+        const v = s.querySelector('video');
+        if (!v) return;
+        if (j === i) v.play().catch(() => {});
+        else v.pause();
+      });
+    };
+    thumbs.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.go))));
+  });
+</script>
+
+<style>
+  .crumbs {
+    padding-top: 1.5rem;
+  }
+
+  .product {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    margin-top: 1.5rem;
+    align-items: start;
+  }
+
+  .main {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 999px 999px var(--radius) var(--radius) / 34% 34% var(--radius) var(--radius);
+    overflow: hidden;
+    background: var(--lining-deep);
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .slide.is-active {
+    opacity: 1;
+  }
+  .slide :global(img),
+  .slide video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .thumbs {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+  }
+  .thumb {
+    appearance: none;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    width: 4.5rem;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--lining-deep);
+    color: var(--plum);
+  }
+  .thumb[aria-pressed='true'] {
+    border-color: var(--plum);
+  }
+  .thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .video-thumb {
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+  }
+
+  .info-sticky {
+    position: sticky;
+    top: 6.5rem;
+  }
+
+  .kind {
+    font-size: var(--step--1);
+    color: var(--gold-ink);
+  }
+
+  h1 {
+    margin-top: 0.4rem;
+    font-size: var(--step-5);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1;
+    font-variation-settings: 'opsz' 96;
+  }
+
+  .color {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    color: var(--plum-soft);
+  }
+  .color .bead {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .desc {
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    line-height: 1.45;
+    max-width: 32rem;
+  }
+  .story {
+    margin-top: 1rem;
+    color: var(--plum-soft);
+    max-width: 34rem;
+  }
+
+  .specs {
+    margin: var(--space-m) 0 0;
+    display: grid;
+  }
+  .specs div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.7rem;
+    background: radial-gradient(circle, var(--gold) 0 1.3px, transparent 1.9px) repeat-x 0 100% / 9px 5px;
+  }
+  dt {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.1rem;
+  }
+  dd {
+    margin: 0;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: var(--space-l);
+  }
+
+  .notes {
+    list-style: none;
+    margin: var(--space-m) 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+    font-size: 0.98rem;
+    color: var(--plum-soft);
+  }
+  .notes li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .notes :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+    color: var(--gold-ink);
+  }
+  .notes a {
+    color: var(--plum);
+    text-underline-offset: 0.2em;
+  }
+
+  .related {
+    margin-top: var(--space-m);
+    font-size: 0.98rem;
+    color: var(--plum-soft);
+  }
+  .related a {
+    color: var(--ruby);
+    text-underline-offset: 0.2em;
+  }
+
+  .similar {
+    padding-block: var(--space-xl);
+  }
+  .similar h2 {
+    font-size: var(--step-4);
+    margin-bottom: var(--space-l);
+  }
+
+  @media (max-width: 900px) {
+    .product {
+      grid-template-columns: 1fr;
+    }
+    .gallery {
+      max-width: 34rem;
+    }
+    .info-sticky {
+      position: static;
+    }
+  }
+</style>

@@ -1,0 +1,131 @@
+---
+// Koraci porudžbine personalizovane torbice (stvarni redosled, pa nose brojeve).
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Kako izgleda porudžbina' } = Astro.props;
+
+const koraci = [
+  {
+    naslov: 'Pošalji upit',
+    tekst: 'Sastavi torbicu ovde ili nam pošalji ime modela, fotografiju outfita ili samo ideju.',
+  },
+  {
+    naslov: 'Dogovorimo detalje',
+    tekst: 'Potvrdimo boju perli, postavu, ručku ili lanac, cenu i rok.',
+  },
+  {
+    naslov: 'Izrada',
+    tekst: `Torbica se niže ručno, perlica po perlica. Izrada traje ${site.productionDays} dana.`,
+  },
+  {
+    naslov: 'Tvoja torbica',
+    tekst: `Gotova torbica nosi pločicu ${site.plate} i stiže spremna za prvi izlazak.`,
+  },
+];
+---
+
+<section class="section po-zelji" id="po-zelji" aria-labelledby="po-zelji-naslov">
+  <div class="wrap grid">
+    <div class="section-head">
+      <h2 id="po-zelji-naslov">{title}</h2>
+      <p>
+        Najlepše torbice nastaju kada se tvoj stil spoji sa ručnim radom. Fiona i Eclipsia su nastale upravo tako, od
+        nečije zamisli do jedinstvenog komada.
+      </p>
+    </div>
+
+    <ol class="steps">
+      {
+        koraci.map((k, i) => (
+          <li>
+            <span class="step-bead" aria-hidden="true">
+              {i + 1}
+            </span>
+            <div>
+              <h3>{k.naslov}</h3>
+              <p>{k.tekst}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .po-zelji {
+    background: var(--lining);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+    align-items: start;
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+
+  .steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-bottom: 2.25rem;
+  }
+
+  /* Nit koja povezuje perlice */
+  .steps li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 1.5rem;
+    top: 3rem;
+    bottom: 0;
+    width: 1.5px;
+    background: rgb(176 141 60 / 0.6);
+  }
+
+  .step-bead {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-style: italic;
+    color: #45330a;
+    background:
+      radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.75) 0 10%, rgb(255 255 255 / 0) 26%),
+      radial-gradient(circle, #e8d08e 0 55%, #b08d3c 100%);
+    box-shadow:
+      inset 0 0 0 1px rgb(111 84 22 / 0.3),
+      0 2px 6px rgb(59 35 48 / 0.18);
+  }
+
+  .steps h3 {
+    font-size: var(--step-2);
+    font-weight: 500;
+    padding-top: 0.35rem;
+  }
+
+  .steps p {
+    margin-top: 0.4rem;
+    color: var(--plum-soft);
+    max-width: 30rem;
+  }
+
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

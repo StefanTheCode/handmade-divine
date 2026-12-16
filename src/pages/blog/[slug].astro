@@ -1,0 +1,220 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ModelCard from '../../components/ModelCard.astro';
+import Pitanja from '../../components/Pitanja.astro';
+import BlogTeaser from '../../components/BlogTeaser.astro';
+import { getPosts, rubrike, formatDate, readingMinutes, type Post } from '../../data/blog';
+import { getTorbica } from '../../data/torbice';
+import { site } from '../../data/site';
+import { breadcrumbLd, faqLd } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+
+interface Props {
+  post: Post;
+  posts: Post[];
+}
+const { post, posts } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+
+const modeli = d.modeli.map((s) => getTorbica(s)!);
+const crumbs = [
+  { href: '/blog/', label: 'Blog' },
+  { href: `/blog/${post.id}/`, label: d.title },
+];
+
+// Povezani članci: prvo ista rubrika, pa najnoviji.
+const related = posts
+  .filter((p) => p.id !== post.id)
+  .sort((a, b) => Number(b.data.rubrika === d.rubrika) - Number(a.data.rubrika === d.rubrika))
+  .slice(0, 3);
+
+const cover = await getImage({ src: d.cover, width: 1200, format: 'jpg' });
+const url = Astro.site ? new URL(`/blog/${post.id}/`, Astro.site).href : undefined;
+const article = {
+  '@type': 'BlogPosting',
+  headline: d.title,
+  description: d.description,
+  image: Astro.site ? new URL(cover.src, Astro.site).href : cover.src,
+  datePublished: d.date.toISOString(),
+  dateModified: (d.updated ?? d.date).toISOString(),
+  author: { '@type': 'Organization', name: site.name },
+  publisher: { '@type': 'Organization', name: site.name },
+  mainEntityOfPage: url,
+  inLanguage: 'sr-Latn',
+};
+const ld: Record<string, unknown>[] = [article, breadcrumbLd(Astro.site, crumbs)];
+if (d.faq.length) ld.push(faqLd(d.faq));
+---
+
+<Layout title={`${d.title} | ${site.name}`} description={d.description} ogImage={d.cover} ogType="article" jsonLd={ld}>
+  <article>
+    <div class="wrap">
+      <header class="post-head">
+        <Breadcrumbs items={crumbs} />
+        <p class="meta">
+          <a href="/blog/">{rubrike[d.rubrika]}</a>, {readingMinutes(post.body)} min čitanja
+        </p>
+        <h1>{d.title}</h1>
+        <p class="lede">{d.description}</p>
+        <p class="date">
+          <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+          {
+            d.updated && (
+              <>
+                , ažurirano <time datetime={d.updated.toISOString()}>{formatDate(d.updated)}</time>
+              </>
+            )
+          }
+        </p>
+      </header>
+
+      <figure class="cover">
+        <Picture
+          src={d.cover}
+          alt={d.coverAlt}
+          widths={[640, 960, 1400]}
+          sizes="(max-width: 1100px) 92vw, 68rem"
+          formats={['avif', 'webp']}
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+
+      <div class="body">
+        <div class="prose">
+          <Content />
+        </div>
+
+        <aside class="side" aria-label="Poruči">
+          <div class="side-sticky">
+            <p class="side-t">Svaka torbica se niže ručno</p>
+            <p>Izaberi model iz kolekcije ili sastavi svoju. Izrada traje {site.productionDays} dana.</p>
+            <a class="btn btn-ruby" href="/napravi-svoju/">Napravi svoju</a>
+            <a class="btn btn-line" href="/kolekcija/">Kolekcija</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    {
+      modeli.length > 0 && (
+        <section class="modeli" aria-labelledby="modeli-naslov">
+          <div class="wrap">
+            <h2 id="modeli-naslov">Torbice iz članka</h2>
+            <ul class="card-grid" role="list">
+              {modeli.map((t) => (
+                <li>
+                  <ModelCard t={t} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    {d.faq.length > 0 && <Pitanja items={d.faq} lead="" id="pitanja-clanak" tinted={false} />}
+  </article>
+
+  <BlogTeaser posts={related} title="Pročitaj još" lead="" />
+</Layout>
+
+<style>
+  .post-head {
+    padding-block: clamp(2rem, 1.5rem + 2.5vw, 3.5rem) var(--space-l);
+    max-width: 46rem;
+  }
+  .meta {
+    margin-top: 1.25rem;
+    font-size: var(--step--1);
+    color: var(--gold-ink);
+  }
+  .meta a {
+    color: inherit;
+  }
+  h1 {
+    margin-top: 0.6rem;
+    font-size: var(--step-5);
+    font-weight: 450;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 96;
+  }
+  .lede {
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--plum-soft);
+  }
+  .date {
+    margin-top: 1rem;
+    font-size: var(--step--1);
+    color: var(--plum-soft);
+  }
+
+  .cover {
+    margin: 0;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--lining-deep);
+  }
+  .cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 40rem) minmax(0, 17rem);
+    justify-content: space-between;
+    gap: 3rem;
+    padding-block: var(--space-l) var(--space-xl);
+  }
+
+  .side-sticky {
+    position: sticky;
+    top: 6.5rem;
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    padding: 1.5rem;
+    border-radius: 10px;
+    background: var(--lining);
+  }
+  .side-t {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    line-height: 1.25;
+  }
+  .side p:not(.side-t) {
+    font-size: 0.98rem;
+    color: var(--plum-soft);
+  }
+
+  .modeli {
+    padding-bottom: var(--space-xl);
+  }
+  .modeli h2 {
+    font-size: var(--step-4);
+    margin-bottom: var(--space-l);
+  }
+
+  @media (max-width: 980px) {
+    .body {
+      grid-template-columns: 1fr;
+    }
+    .side-sticky {
+      position: static;
+    }
+  }
+</style>

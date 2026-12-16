@@ -1,0 +1,219 @@
+---
+import { Picture } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getPosts, rubrike, formatDate, readingMinutes } from '../../data/blog';
+import { breadcrumbLd } from '../../lib/seo';
+
+const posts = await getPosts();
+const featured = posts.find((p) => p.data.istaknut) ?? posts[0];
+const rest = posts.filter((p) => p !== featured);
+const crumbs = [{ href: '/blog/', label: 'Blog' }];
+const usedRubrike = (Object.keys(rubrike) as (keyof typeof rubrike)[]).filter((r) =>
+  posts.some((p) => p.data.rubrika === r),
+);
+---
+
+<Layout
+  title="Blog o torbicama od perlica: saveti, stil i nega | Handmade Divine"
+  description="Saveti kako izabrati torbicu za maturu i svadbu, ideje za poklon, kako nastaje i kako se čuva torbica od perlica."
+  jsonLd={[breadcrumbLd(Astro.site, crumbs)]}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <Breadcrumbs items={crumbs} />
+      <h1>Blog</h1>
+      <p class="lede">Saveti za prilike, stil i negu, i priče o tome kako nastaju naše torbice.</p>
+    </header>
+
+    {
+      usedRubrike.length > 1 && (
+        <div class="chips" role="group" aria-label="Rubrike" data-rubrike>
+          <button class="chip" type="button" data-r="" aria-pressed="true">
+            Sve
+          </button>
+          {usedRubrike.map((r) => (
+            <button class="chip" type="button" data-r={r} aria-pressed="false">
+              {rubrike[r]}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      featured && (
+        <article class="featured" data-rubrika={featured.data.rubrika}>
+          <div class="photo">
+            <Picture
+              src={featured.data.cover}
+              alt={featured.data.coverAlt}
+              widths={[560, 900, 1200]}
+              sizes="(max-width: 860px) 92vw, 40rem"
+              formats={['avif', 'webp']}
+              loading="eager"
+            />
+          </div>
+          <div>
+            <p class="meta">
+              {rubrike[featured.data.rubrika]}, {readingMinutes(featured.body)} min čitanja
+            </p>
+            <h2>
+              <a href={`/blog/${featured.id}/`}>{featured.data.title}</a>
+            </h2>
+            <p class="desc">{featured.data.description}</p>
+            <p class="date">
+              <time datetime={featured.data.date.toISOString()}>{formatDate(featured.data.date)}</time>
+            </p>
+          </div>
+        </article>
+      )
+    }
+
+    <ul class="posts" role="list">
+      {
+        rest.map((p) => (
+          <li class="post" data-rubrika={p.data.rubrika}>
+            <div class="photo">
+              <Picture
+                src={p.data.cover}
+                alt=""
+                widths={[360, 560, 760]}
+                sizes="(max-width: 760px) 92vw, 30vw"
+                formats={['avif', 'webp']}
+                loading="lazy"
+              />
+            </div>
+            <p class="meta">
+              {rubrike[p.data.rubrika]}, {readingMinutes(p.body)} min čitanja
+            </p>
+            <h2>
+              <a href={`/blog/${p.id}/`}>{p.data.title}</a>
+            </h2>
+            <p class="desc">{p.data.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Layout>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-rubrike]');
+  const items = document.querySelectorAll<HTMLElement>('[data-rubrika]');
+  bar?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-r]');
+    if (!b) return;
+    const r = b.dataset.r ?? '';
+    bar.querySelectorAll('[data-r]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    items.forEach((it) => (it.hidden = !!r && it.dataset.rubrika !== r));
+  });
+</script>
+
+<style>
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: var(--space-l);
+  }
+
+  .featured {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+    align-items: center;
+    padding-bottom: var(--space-l);
+    margin-bottom: var(--space-l);
+    background: radial-gradient(circle, var(--gold) 0 1.6px, transparent 2.2px) repeat-x 0 100% / 11px 6px;
+  }
+  .featured[hidden] {
+    display: none;
+  }
+  .featured .photo {
+    aspect-ratio: 4 / 3;
+  }
+  .featured h2 {
+    font-size: var(--step-4);
+    margin-top: 0.4rem;
+  }
+
+  .photo {
+    aspect-ratio: 3 / 2;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--lining-deep);
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+  @media (hover: hover) {
+    .featured:hover .photo :global(img),
+    .post:hover .photo :global(img) {
+      transform: scale(1.03);
+    }
+  }
+
+  .posts {
+    list-style: none;
+    margin: 0 0 var(--space-xl);
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+    gap: 2.5rem clamp(1rem, 0.5rem + 2vw, 2rem);
+  }
+
+  .post {
+    position: relative;
+  }
+  .post h2 {
+    margin-top: 0.35rem;
+    font-size: 1.55rem;
+    line-height: 1.2;
+  }
+
+  h2 a {
+    text-decoration: none;
+  }
+  h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  h2 a:focus-visible {
+    outline: none;
+  }
+  .post:has(a:focus-visible) .photo,
+  .featured:has(a:focus-visible) .photo {
+    outline: 2px solid var(--ruby);
+    outline-offset: 3px;
+  }
+
+  .meta {
+    margin-top: 1rem;
+    font-size: var(--step--1);
+    color: var(--gold-ink);
+  }
+  .featured .meta {
+    margin-top: 0;
+  }
+  .desc {
+    margin-top: 0.5rem;
+    color: var(--plum-soft);
+  }
+  .date {
+    margin-top: 0.75rem;
+    font-size: var(--step--1);
+    color: var(--plum-soft);
+  }
+
+  @media (max-width: 860px) {
+    .featured {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

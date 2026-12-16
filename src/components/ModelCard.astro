@@ -1,0 +1,140 @@
+---
+// Kartica modela: fotka u obliku luka (kao ručka torbice), ime i boja.
+// Na prelaz mišem prikazuje drugu fotku iz galerije, ako postoji.
+import { Picture } from 'astro:assets';
+import { type Torbica, beadStyle, prilike } from '../data/torbice';
+
+interface Props {
+  t: Torbica;
+  sizes?: string;
+  eager?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+const { t, sizes = '(max-width: 640px) 46vw, (max-width: 1100px) 30vw, 17rem', eager = false, headingLevel = 'h3' } =
+  Astro.props;
+const Heading = headingLevel;
+const second = t.gallery?.[0];
+---
+
+<article
+  class="model-card"
+  data-prilike={t.prilike.join(' ')}
+  data-boja={t.bojaGrupa}
+  data-oblik={t.oblik}
+>
+  <a class="photo" href={`/kolekcija/${t.slug}/`} tabindex="-1" aria-hidden="true">
+    <Picture
+      src={t.image}
+      alt=""
+      widths={[320, 480, 720]}
+      sizes={sizes}
+      formats={['avif', 'webp']}
+      loading={eager ? 'eager' : 'lazy'}
+      style={`object-position: ${t.focus ?? 'center'}`}
+    />
+    {
+      second && (
+        <Picture
+          class="second"
+          src={second.image}
+          alt=""
+          widths={[320, 480, 720]}
+          sizes={sizes}
+          formats={['avif', 'webp']}
+          loading="lazy"
+        />
+      )
+    }
+  </a>
+  <div class="meta">
+    <span class="bead" style={beadStyle(t)} aria-hidden="true"></span>
+    <div>
+      <Heading class="name"><a href={`/kolekcija/${t.slug}/`}>{t.name}</a></Heading>
+      <p class="color">{t.colorName}</p>
+    </div>
+  </div>
+  <p class="visually-hidden">Za: {t.prilike.map((p) => prilike[p]).join(', ')}</p>
+</article>
+
+<style>
+  .model-card {
+    position: relative;
+  }
+
+  .photo {
+    display: block;
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 999px 999px var(--radius) var(--radius) / 40% 40% var(--radius) var(--radius);
+    background: var(--lining-deep);
+  }
+
+  .photo :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+      opacity 0.4s ease,
+      transform 0.6s ease;
+  }
+
+  .photo :global(.second) {
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    .model-card:hover .photo :global(.second) {
+      opacity: 1;
+    }
+    .model-card:hover .photo :global(img) {
+      transform: scale(1.03);
+    }
+  }
+
+  .meta {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.7rem;
+    align-items: start;
+    margin-top: 0.9rem;
+  }
+
+  .meta .bead {
+    margin-top: 0.4rem;
+  }
+
+  .name {
+    font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.55rem);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  .name a {
+    text-decoration: none;
+  }
+
+  /* Cela kartica je klikabilna preko linka u naslovu */
+  .name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .name a:focus-visible {
+    outline: none;
+  }
+  .model-card:has(.name a:focus-visible) .photo {
+    outline: 2px solid var(--ruby);
+    outline-offset: 3px;
+  }
+
+  .color {
+    margin-top: 0.15rem;
+    font-size: var(--step--1);
+    color: var(--plum-soft);
+  }
+</style>

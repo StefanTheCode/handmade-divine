@@ -1,0 +1,238 @@
+---
+// Kolekcija na početnoj. Desktop: lista imena, a fotka u luku se menja na prelaz mišem.
+// Mobilni: kartice koje se prevlače vodoravno.
+import { Picture } from 'astro:assets';
+import BeadArch from './BeadArch.astro';
+import ModelCard from './ModelCard.astro';
+import { torbice, beadStyle, oblici } from '../data/torbice';
+
+const first = torbice[0];
+---
+
+<section class="section kolekcija" id="kolekcija" aria-labelledby="kolekcija-naslov">
+  <div class="wrap">
+    <div class="head">
+      <div class="section-head">
+        <h2 id="kolekcija-naslov">Kolekcija</h2>
+        <p>{torbice.length} modela, svaki sa svojim imenom. Cena je na upit, a svaki model možemo izraditi i u drugoj boji.</p>
+      </div>
+      <a class="btn btn-line" href="/kolekcija/">Cela kolekcija</a>
+    </div>
+
+    <div class="desktop">
+      <ul class="models" role="list">
+        {
+          torbice.map((t, i) => (
+            <li class:list={['model', { 'is-active': i === 0 }]} data-slug={t.slug}>
+              <span class="bead" style={beadStyle(t)} aria-hidden="true" />
+              <h3 class="model-name">
+                <a href={`/kolekcija/${t.slug}/`}>{t.name}</a>
+              </h3>
+              <span class="model-color">{t.colorName}</span>
+              <p class="model-desc" hidden>{t.description}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="preview" aria-hidden="true">
+        <div class="preview-sticky">
+          <BeadArch class="preview-arch">
+            {
+              torbice.map((t, i) => (
+                <div class:list={['preview-img', { 'is-active': i === 0 }]} data-slug={t.slug}>
+                  <Picture
+                    src={t.image}
+                    alt=""
+                    widths={[480, 720]}
+                    sizes="26rem"
+                    formats={['avif', 'webp']}
+                    loading="lazy"
+                    style={`object-position: ${t.focus ?? 'center'}`}
+                  />
+                </div>
+              ))
+            }
+            <span class="plate" slot="plate" data-preview-name>{first.name}</span>
+          </BeadArch>
+          <p class="preview-desc" data-preview-desc>{first.description}</p>
+          <p class="preview-meta" data-preview-meta>{oblici[first.oblik]}</p>
+        </div>
+      </div>
+    </div>
+
+    <ul class="mobile" role="list">
+      {
+        torbice.map((t) => (
+          <li>
+            <ModelCard t={t} sizes="68vw" />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { torbice, oblici } from '../data/torbice';
+  const meta = Object.fromEntries(torbice.map((t) => [t.slug, oblici[t.oblik]]));
+
+  const list = document.querySelector<HTMLUListElement>('.kolekcija .models');
+  const imgs = document.querySelectorAll<HTMLElement>('.kolekcija .preview-img');
+  const nameEl = document.querySelector<HTMLElement>('[data-preview-name]');
+  const descEl = document.querySelector<HTMLElement>('[data-preview-desc]');
+  const metaEl = document.querySelector<HTMLElement>('[data-preview-meta]');
+
+  function setActive(row: HTMLElement) {
+    const slug = row.dataset.slug;
+    if (!slug || row.classList.contains('is-active')) return;
+    list?.querySelectorAll('.model.is-active').forEach((el) => el.classList.remove('is-active'));
+    row.classList.add('is-active');
+    imgs.forEach((img) => img.classList.toggle('is-active', img.dataset.slug === slug));
+    if (nameEl) nameEl.textContent = row.querySelector('.model-name')?.textContent ?? '';
+    if (descEl) descEl.textContent = row.querySelector('.model-desc')?.textContent ?? '';
+    if (metaEl) metaEl.textContent = meta[slug] ?? '';
+  }
+
+  list?.querySelectorAll<HTMLElement>('.model').forEach((row) => {
+    row.addEventListener('mouseenter', () => setActive(row));
+    row.addEventListener('focusin', () => setActive(row));
+  });
+</script>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .desktop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    margin-top: var(--space-l);
+    align-items: start;
+  }
+
+  .models {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Razdelnik između modela: niz sitnih zlatnih perlica */
+  .model {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 1rem;
+    padding-block: 1.05rem;
+    background: radial-gradient(circle, var(--gold) 0 1.6px, transparent 2.2px) repeat-x 0 100% / 11px 6px;
+  }
+
+  .model .bead {
+    align-self: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    transition: transform 0.25s;
+  }
+
+  .model-name {
+    font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.45rem);
+    font-style: italic;
+    font-weight: 400;
+    font-variation-settings: 'opsz' 72;
+    line-height: 1.15;
+    color: var(--plum-soft);
+    transition: color 0.2s;
+  }
+  .model-name a {
+    text-decoration: none;
+  }
+  .model-name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .model-color {
+    font-size: var(--step--1);
+    color: var(--plum-soft);
+    white-space: nowrap;
+  }
+
+  .model.is-active .model-name {
+    color: var(--plum);
+  }
+  .model.is-active .bead {
+    transform: scale(1.35);
+  }
+
+  .preview-sticky {
+    position: sticky;
+    top: 6.5rem;
+  }
+
+  .preview-img {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .preview-img.is-active {
+    opacity: 1;
+  }
+  .preview-img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .preview-desc {
+    margin-top: var(--space-m);
+    color: var(--plum-soft);
+    text-align: center;
+    min-height: 3.2em;
+    max-width: 24rem;
+    margin-inline: auto;
+  }
+  .preview-meta {
+    margin-top: 0.4rem;
+    text-align: center;
+    font-size: var(--step--1);
+    color: var(--gold-ink);
+  }
+
+  .mobile {
+    display: none;
+  }
+
+  @media (max-width: 860px) {
+    .desktop {
+      display: none;
+    }
+    .mobile {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 68%;
+      gap: 1rem;
+      list-style: none;
+      margin: var(--space-l) -1.25rem 0;
+      padding: 0 1.25rem 0.5rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 1.25rem;
+      scrollbar-width: none;
+    }
+    .mobile::-webkit-scrollbar {
+      display: none;
+    }
+    .mobile li {
+      scroll-snap-align: start;
+    }
+  }
+</style>
