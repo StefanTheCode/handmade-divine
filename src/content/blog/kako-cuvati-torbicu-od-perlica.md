@@ -1,6 +1,7 @@
 ---
 title: 'Kako čuvati torbicu od perlica da traje godinama'
-description: 'Kako se čisti, čuva i nosi torbica od perlica: šta da radiš kad pokisne, kako da je spakuješ na put i šta nikako ne raditi.'
+description: 'Kako čuvati torbicu od perlica: čišćenje, sušenje kad pokisne, pakovanje za put i navike zbog kojih perle i ručka traju godinama.'
+kljucnaRec: 'kako čuvati torbicu od perlica'
 date: 2026-12-14
 rubrika: nega
 cover: ../../assets/torbice/pearl-etoile-2.jpg
@@ -17,7 +18,7 @@ faq:
 
 <!-- PROVERI: saveti su opšti za torbice od perli. Dopuni ih ako za svoje perle i postavu imaš posebne preporuke, i potvrdi deo o popravkama. -->
 
-Torbica od perlica je čvršća nego što izgleda, ali je i dalje ručni rad. Uz nekoliko navika ostaće sjajna i u obliku godinama. Evo šta da radiš, a šta da izbegavaš.
+Torbicu od perlica najbolje čuvaš tako što je ne prepunjavaš, držiš je dalje od vode i sunca i ne kačiš je o ručku kad je ne nosiš. Čvršća je nego što izgleda, ali je ručni rad, pa joj prija malo pažnje. Sve ostalo je u nastavku, od čišćenja do pakovanja za put.
 
 ## Svakodnevno nošenje
 
@@ -49,6 +50,14 @@ Izbegavaj:
 
 **Odvojeno od drugog nakita.** Metalni nakit i rajsferšlusi mogu da zagrebu perle, pa je čuvaj u svojoj kesici.
 
+## Ručka, lanac i pločica
+
+Ručka od perli trpi najveće opterećenje, jer drži celu težinu torbice. Zato je ne vrti oko prsta i ne kači torbicu o naslon stolice za ručku. Ako stoji duže, spusti je na sto ili u krilo.
+
+Metalni lanac i pločica Divine Bags se brišu suvom mekom krpom, isto kao perle. Kad torbicu ostavljaš na duže, skini lanac ako se skida i čuvaj ga u istoj kesici, da ne grebe perle i da se karike ne savijaju pod težinom. Parfem i krema za ruke najbrže zamute metal, pa ih nanesi pre nego što uzmeš torbicu.
+
+<!-- PROVERI: da li vaši lanci i pločice mogu da potamne i da li menjate lanac ako se ošteti. -->
+
 ## Na putu
 
 Spakuj je u kesicu i stavi **u sredinu kofera**, između mekane odeće, a nikako uz cipele ili kozmetiku. Ako ti treba na odredištu za svečanu priliku, nosi je u ručnom prtljagu.
@@ -61,4 +70,4 @@ Ako ispadne perla ili primetiš da nit popušta, **ne vuci i ne pokušavaj da ve
 
 Biserne torbice, kao [Pearl Étoile](/kolekcija/pearl-etoile/), i svetle boje, kao [Stella](/kolekcija/stella/), najbrže pokazuju prljavštinu. Briši ih češće suvom krpom i čuvaj ih u kesici, odvojeno od tamne odeće i torbi koje mogu da puste boju.
 
-Uz ovih nekoliko navika tvoja torbica će izgledati kao prvog dana. A ako poželiš još jednu, [kolekcija](/kolekcija/) te čeka.
+Ako ti treba savet za konkretnu torbicu, piši nam na Instagramu. Modele koje ovde pominjemo nađeš u [kolekciji](/kolekcija/).

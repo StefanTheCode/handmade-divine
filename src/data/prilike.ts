@@ -73,7 +73,7 @@ export const prilikeStrane: PrilikaStrana[] = [
     metaDescription:
       'Biserne i torbice od perlica za svadbu, za mladu, kumu i goste. Ručno rađene, u boji po želji. Izrada 20–25 dana.',
     intro:
-      'Na svadbi torbica treba da bude mala, lepa i da u nju stane telefon. Bilo da si mlada, kuma ili gošća, ručno rađena torbica od perlica je detalj koji se primećuje, a da ne skreće pažnju sa venčanice.',
+      'Na svadbi torbica treba da bude mala, lepa i da u nju stane telefon. Za mladu, kumu i gošće ručno rađena torbica od perlica je detalj koji se primećuje, a ne skreće pažnju sa venčanice.',
     coverModel: 'pearl-etoile',
     saveti: [
       {

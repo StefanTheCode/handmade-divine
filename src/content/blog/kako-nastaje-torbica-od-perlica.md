@@ -1,6 +1,7 @@
 ---
-title: 'Kako nastaje torbica od perlica: od ideje do pločice Divine Bags'
-description: 'Korak po korak kroz izradu ručno rađene torbice od perlica: izbor perli, nizanje, postava, ručka i završni detalji. I zašto izrada traje 20–25 dana.'
+title: 'Kako se prave torbice od perlica, korak po korak'
+description: 'Kako se prave torbice od perlica u našoj radionici: izbor perli, nizanje red po red, ručka, postava i pločica, i zašto izrada traje 20–25 dana.'
+kljucnaRec: 'kako se prave torbice od perlica'
 date: 2026-12-14
 rubrika: iza-kulisa
 cover: ../../assets/torbice/rosie-2.jpg
@@ -14,11 +15,13 @@ faq:
     a: 'Boju perli i detalje dogovaramo pre početka izrade. Ako ti je važno, javi nam i poslaćemo fotografiju perli pre nego što krenemo.'
   - q: 'Koliko traje izrada?'
     a: 'Personalizovana torbica je gotova za 20–25 dana od dogovora.'
+  - q: 'Može li torbica od perlica da se napravi kod kuće?'
+    a: 'Može, ali traži dosta vežbe. Najteže je ravnomerno zategnuti svaki red, da torbica drži oblik, a mreža se ne iskrivi.'
 ---
 
 <!-- PROVERI: tekst opisuje uobičajen postupak izrade torbica od perlica. Uskladi detalje (vrsta niti, perli, postave) sa svojim radom. -->
 
-Svaka torbica od perlica počinje isto: gomilom perlica na stolu i jednom idejom. Nekad je ta ideja model iz [kolekcije](/kolekcija/), a nekad fotografija haljine koju nam pošalje klijentkinja uz poruku „Možeš li ovo da napraviš da ide uz ovu haljinu?“. Ovo je put od te poruke do gotove torbice.
+Torbice od perlica prave se ručno, red po red. Perle se nižu na nit i ukrštaju dok ne nastane čvrsta mreža, a torbica na kraju dobije ručku, postavu i pločicu. Za jednu personalizovanu torbicu treba 20–25 dana. Ideja za nju nekad je model iz [kolekcije](/kolekcija/), a nekad fotografija haljine uz poruku „Možeš li ovo da napraviš da ide uz ovu haljinu?“.
 
 ## Ideja i boja
 
@@ -57,12 +60,16 @@ Kroz mrežu perli vidi se unutrašnjost, pa je postava važan deo izgleda, a ne 
 
 Poslednji detalj je pločica sa natpisom Divine Bags. Ona je potpis da je torbica izašla iz naših ruku. Na tamnim i toplim bojama najčešće je zlatna, a na hladnim srebrna, ali i to možeš da izabereš.
 
+## Može li torbica od perlica da se napravi kod kuće
+
+<!-- PROVERI: dopuni koju nit, iglu i perle koristite i da li držite radionice ili prodajete šeme. -->
+
+Može, ako imaš strpljenja. Treba ti mnogo perli iste veličine, čvrsta nit, igla za perle i šema po kojoj nižeš. Najteže nije samo nizanje, nego ravnomerno zatezanje: ako je red previše labav, torbica se ugiba, a ako je previše zategnut, mreža se krivi. Zato prva torbica obično traje mnogo duže nego što očekuješ. Ako ti torbica treba za konkretan datum, sigurnije je da je poručiš.
+
 ## Zašto izrada traje 20–25 dana
 
 Rok od 20–25 dana nije samo vreme nizanja. Uključuje nabavku perli u tačnoj nijansi, izradu same torbice, postavu i završnu proveru. Torbice se rade jedna po jedna, redom kojim su porudžbine stigle.
 
 Zato je najbolje da se javiš na vreme, posebno pred maturu, svadbe i praznike. Ako ti torbica treba za konkretan datum, napiši ga u poruci i reći ćemo ti odmah da li stižemo.
-
-> Najlepše torbice nastaju kada se tvoj stil spoji sa ručnim radom.
 
 Pogledaj [kolekciju](/kolekcija/) za inspiraciju ili [sastavi svoju torbicu](/napravi-svoju/).

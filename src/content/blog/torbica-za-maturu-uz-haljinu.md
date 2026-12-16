@@ -1,6 +1,7 @@
 ---
 title: 'Torbica za maturu: koja ide uz koju haljinu'
-description: 'Koju torbicu od perlica da izabereš uz crvenu, crnu, belu ili pastelnu maturantsku haljinu, koji oblik je najpraktičniji i kada da je poručiš.'
+description: 'Torbica za maturu uz crvenu, crnu, belu ili pastelnu haljinu: koja boja ide uz koju, koji oblik je najpraktičniji i kada da je poručiš.'
+kljucnaRec: 'torbica za maturu'
 date: 2026-12-14
 rubrika: prilike
 cover: ../../assets/torbice/apricot-2.jpg
@@ -15,7 +16,7 @@ faq:
     a: 'Ručka od perli je lepša na fotografijama, a lanac je praktičniji za ples. Mnogi modeli mogu da imaju oba.'
 ---
 
-Haljina je izabrana, frizura dogovorena, a torbica je obično poslednja stvar na spisku. Šteta, jer je na skoro svakoj fotografiji sa mature. Evo kako da izabereš torbicu od perlica koja ide uz tvoju haljinu, i kako da stigne na vreme.
+Torbica za maturu najbolje izgleda u boji haljine ili u bisernoj, crnoj ili metalnoj boji koja ide uz sve. Obično se bira poslednja, iako je na skoro svakoj fotografiji sa mature. U tabeli su boje uz svaku haljinu, a na kraju rokovi za poručivanje.
 
 ## Boja: uz koju haljinu šta ide
 
@@ -31,6 +32,10 @@ Postoje dva sigurna pravila: torbica u **istoj boji** kao haljina daje usklađen
 | Zelena | smaragdno zelena, zlatna, biserna | [Fiona](/kolekcija/fiona/) |
 
 Na fotografiji iznad, torbica boje breskve stoji uz bordo haljinu: topli tonovi se slažu, a torbica se ipak ističe.
+
+### Bela torbica za maturu
+
+Bela torbica za maturu ide uz belu, šampanj i pastelnu haljinu, ali uz potpuno belu haljinu biserna ili zlatno žuta deluje toplije od čisto bele. Na fotografijama se bela torbica najviše ističe uz tamnu haljinu, crnu ili teget.
 
 ### Kad je haljina šarena ili sa šljokicama
 
@@ -56,6 +61,8 @@ Maturske večeri su najčešće u maju i junu. Personalizovana torbica se izrađ
 - ako je u **junu**, najkasnije početkom maja.
 
 Najbolje je da se javiš čim kupiš haljinu. U aprilu i maju ima najviše porudžbina.
+
+Isti saveti važe i za malu maturu u osmom razredu. Tu je praktičnija manja torbica sa lancem preko tela, jer se veče uglavnom provodi u igri.
 
 ## Torbica u boji tvoje haljine
 

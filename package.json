@@ -5,8 +5,10 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/proveri-tekstove.mjs",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "proveri": "node scripts/proveri-tekstove.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

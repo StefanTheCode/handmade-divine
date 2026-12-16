@@ -10,6 +10,8 @@ const blog = defineCollection({
     z.object({
       title: z.string(),
       description: z.string().max(170),
+      /** Glavna ključna reč teksta (za proveru u scripts/proveri-tekstove.mjs). */
+      kljucnaRec: z.string().optional(),
       date: z.coerce.date(),
       updated: z.coerce.date().optional(),
       rubrika: z.enum(['prilike', 'stil', 'iza-kulisa', 'nega']),

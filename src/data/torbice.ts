@@ -299,7 +299,7 @@ export const torbice: Torbica[] = [
     nosenje: 'Ručka od perlica i zlatni lanac',
     prilike: ['vece', 'leto'],
     description:
-      'Sjaj koji se menja sa svakim korakom. Ručno izrađena torbica koja donosi dašak glamura u svaki trenutak.',
+      'Sjaj koji se menja sa svakim korakom. Ručno nizana torbica za večernje izlaske i letnje proslave.',
     story:
       'Velvet Galaxy je izrađena od tamnih perli sa prelivom, pa se na suncu presijavaju u plavoj, ljubičastoj i zelenoj. Zlatni lanac omogućava nošenje preko ramena.',
     image: velvetGalaxy,
