@@ -11,7 +11,6 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import UpitDialog from '../components/UpitDialog.astro';
 import Analytics from '../components/Analytics.astro';
-import CookieBanner from '../components/CookieBanner.astro';
 import defaultOg from '../assets/torbice/rosie.jpg';
 
 interface Props {
@@ -82,6 +81,5 @@ const ld = [store, ...jsonLd.map((o) => ({ '@context': 'https://schema.org', ...
     </main>
     <Footer />
     <UpitDialog />
-    <CookieBanner />
   </body>
 </html>

@@ -87,7 +87,6 @@ Sledeće teme po sezoni su u `docs/istrazivanje-i-plan.md`.
 - [ ] **Konfigurator**: boje perli, postave, oblici i metali treba da odgovaraju onome što ona zaista radi (`perle.ts`).
 - [ ] **Utisci**: lista je prazna, pa sajt vodi na highlight „Utisci“ na Instagramu.
 - [ ] **Kontakt**: e-mail, WhatsApp i Viber su prazni (`site.ts`).
-- [ ] **Privatnost**: upiši ime vlasnice i email na `/privatnost/` (`src/pages/privatnost.astro`).
 
 ## Kako radi upit
 
@@ -104,16 +103,17 @@ Instagram ne dozvoljava da se poruka unapred popuni. Zato svako dugme za upit (�
 
 Google Analytics 4: nalog **Handmade Divine**, property **divinebags.rs**, Measurement ID `G-L726VJ5TC8` (u `src/data/site.ts`, polje `gaId`).
 
-- GA se učitava **tek kad posetilac klikne „Dozvoli“** u banneru (`CookieBanner.astro`). Bez toga ne ide nijedan zahtev ka Google-u.
-- Izbor se pamti u pregledaču (`localStorage`, ključ `hd-kolacici`). „Podešavanja kolačića“ u futeru i na `/privatnost/` ponovo otvaraju banner. Kad se dozvola povuče, GA kolačići se brišu.
+- GA se učitava na svakoj stranici, bez cookie bannera. Šalje se samo statistika: Google signali i oglasne funkcije su isključeni.
+- Posetilac može da isključi merenje dugmetom na `/privatnost/`. Izbor se pamti u pregledaču (`localStorage`, ključ `hd-kolacici` = `ne`), a GA kolačići se brišu. Istim dugmetom isključi merenje i u svom pregledaču, da tvoje posete ne ulaze u statistiku.
 - Logika je u `src/components/Analytics.astro`, a događaje šalješ preko `track()` iz `src/lib/track.ts`.
+- Napomena: Zakon o elektronskim komunikacijama (čl. 160) traži pristanak za kolačiće koji nisu neophodni. Banner je zato bio prva verzija (`CookieBanner.astro`, sada se ne koristi). Ako ga vratiš, dodaj `<CookieBanner />` u `Layout.astro` i u `Analytics.astro` učitaj GA tek posle pristanka.
 
 | Događaj | Kada | Parametri |
 | --- | --- | --- |
 | `upit_otvoren` | otvori se prozor za upit | `model`, `izvor` (`model`, `po_zelji`, `konfigurator`) |
 | `generate_lead` | klik na Instagram, WhatsApp ili Viber u prozoru za upit (konverzija) | `method`, `model`, `izvor` |
 
-Stranica `/privatnost/` opisuje šta se meri. Pre objave upiši ime vlasnice i email tamo gde piše `PROVERI`.
+U GA su kao dimenzije registrovani Model (`model`), Izvor upita (`izvor`) i Kanal upita (`method`). Search Console (`divinebags.rs`, Domain property, potvrđen TXT zapisom u Netlify DNS-u) povezan je sa GA.
 
 ## Objava (Netlify + divinebags.rs)
 

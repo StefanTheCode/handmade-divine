@@ -43,14 +43,7 @@ const year = new Date().getFullYear();
   <div class="wrap legal">
     <p>© {year} {site.name}</p>
     <p class="legal-links">
-      <a href="/privatnost/">Privatnost</a>
-      {
-        site.gaId && (
-          <button type="button" class="link-btn" data-kolacici-podesavanja>
-            Podešavanja kolačića
-          </button>
-        )
-      }
+      <a href="/privatnost/">Privatnost i kolačići</a>
     </p>
   </div>
 </footer>
@@ -118,20 +111,6 @@ const year = new Date().getFullYear();
     gap: 1.25rem;
   }
 
-  .link-btn {
-    appearance: none;
-    border: 0;
-    padding: 0;
-    background: none;
-    font: inherit;
-    color: inherit;
-    cursor: pointer;
-  }
-  .link-btn:hover {
-    color: var(--plum);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
 
   @media (max-width: 860px) {
     .cols {

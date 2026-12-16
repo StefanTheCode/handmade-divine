@@ -9,19 +9,19 @@ const gaCookie = site.gaId ? `_ga_${site.gaId.replace(/^G-/, '')}` : '';
 
 <Layout
   title={`Privatnost i kolačići | ${site.name}`}
-  description="Koje podatke sajt Handmade Divine prikuplja, kako koristimo Google Analytics i kako da promeniš izbor za kolačiće."
+  description="Koje podatke sajt Handmade Divine prikuplja, kako koristimo Google Analytics i kako da isključiš merenje."
 >
   <div class="wrap">
     <header class="page-head">
       <Breadcrumbs items={crumbs} />
       <h1>Privatnost i kolačići</h1>
-      <p class="lede">Ukratko: sajt nema naloge, formulare ni plaćanje. Posete merimo samo ako to dozvoliš.</p>
+      <p class="lede">Ukratko: sajt nema naloge, formulare ni plaćanje. Merimo samo posete, i to možeš da isključiš.</p>
     </header>
 
     <div class="prose">
       <h2>Ko vodi sajt</h2>
       <p>
-        Sajt vodi {site.name}, ručna izrada torbica od perlica. Za sva pitanja o podacima piši nam na{' '}
+        Sajt vodi Divine team, tim koji ručno izrađuje torbice {site.name}. Za sva pitanja o podacima piši nam na{' '}
         <a href={instagramUrl} target="_blank" rel="noopener">Instagramu @{site.instagram}</a>{
           site.email && (
             <>
@@ -31,12 +31,11 @@ const gaCookie = site.gaId ? `_ga_${site.gaId.replace(/^G-/, '')}` : '';
           )
         }.
       </p>
-      <!-- PROVERI: upiši ime i prezime vlasnice (ili naziv radnje) i email za pitanja o podacima. -->
 
       <h2>Upiti</h2>
       <p>
-        Upit šalješ ti, preko Instagrama, WhatsApp-a ili Vibera. Sajt tu poruku ne čuva. Za
-        razgovor važe pravila aplikacije u kojoj ga vodiš.
+        Upit šalješ ti, preko Instagrama, WhatsApp-a ili Vibera. Sajt tu poruku ne čuva. Za razgovor važe pravila
+        aplikacije u kojoj ga vodiš.
       </p>
 
       {
@@ -44,37 +43,38 @@ const gaCookie = site.gaId ? `_ga_${site.gaId.replace(/^G-/, '')}` : '';
           <>
             <h2>Statistika poseta (Google Analytics)</h2>
             <p>
-              Ako klikneš „Dozvoli“, koristimo Google Analytics da vidimo koje stranice i torbice se najviše gledaju,
+              Koristimo Google Analytics da vidimo koliko ljudi poseti sajt, koje stranice i torbice se najviše gledaju,
               odakle posetioci dolaze (npr. Instagram ili Google pretraga) i koliko upita se otvori. Google pri tome
-              vidi tip uređaja, pregledač, približnu lokaciju (grad, zemlju) i stranice koje su otvorene. Ne vidi
-              ime, broj telefona ni tekst poruke.
+              vidi tip uređaja, pregledač, približnu lokaciju (grad, zemlju) i stranice koje su otvorene. Ne vidi ime,
+              broj telefona ni tekst poruke.
             </p>
             <p>
-              Podatke obrađuje Google, delom na serverima van Srbije. Detaljni podaci o posetama čuvaju se 2 meseca,
-              posle toga ostaju samo zbirni izveštaji.
+              Podatke koristimo samo za statistiku: oglasne funkcije i Google signali su isključeni, pa se podaci ne
+              koriste za reklame. Podatke obrađuje Google, delom na serverima van Srbije. Detaljni podaci o posetama
+              čuvaju se 2 meseca, posle toga ostaju samo zbirni izveštaji.
             </p>
-            <p>Ako ne klikneš „Dozvoli“, Google Analytics se uopšte ne učitava.</p>
 
             <h2>Kolačići</h2>
             <ul>
               <li>
-                <strong>_ga</strong> i <strong>{gaCookie}</strong>: Google Analytics, samo uz tvoju dozvolu. Traju do 2
+                <strong>_ga</strong> i <strong>{gaCookie}</strong>: Google Analytics, razlikuju posetioce. Traju do 2
                 godine.
               </li>
               <li>
-                <strong>hd-kolacici</strong>: pamti tvoj izbor da te ne bismo pitali na svakoj stranici. Čuva se u
+                <strong>hd-kolacici</strong>: postoji samo ako isključiš merenje, da bismo to zapamtili. Čuva se u
                 pregledaču (localStorage) i ne šalje se nikome.
               </li>
             </ul>
 
-            <h2>Promena izbora</h2>
+            <h2>Isključi merenje</h2>
             <p>
-              Izbor možeš da promeniš kad god hoćeš, dugmetom „Podešavanja kolačića“ u dnu svake stranice. Kada povučeš
-              dozvolu, Google Analytics kolačići se brišu.
+              Ako ne želiš da tvoje posete ulaze u statistiku, isključi merenje ovde. Google Analytics se tada više ne
+              učitava u ovom pregledaču, a njegovi kolačići se brišu.
             </p>
-            <p>
-              <button type="button" class="btn btn-line" data-kolacici-podesavanja>Promeni izbor</button>
-            </p>
+            <div class="merenje" data-merenje hidden>
+              <p class="stanje" role="status" aria-live="polite" data-merenje-stanje></p>
+              <button type="button" class="btn btn-line" data-merenje-dugme></button>
+            </div>
           </>
         )
       }
@@ -89,8 +89,53 @@ const gaCookie = site.gaId ? `_ga_${site.gaId.replace(/^G-/, '')}` : '';
   </div>
 </Layout>
 
+<script>
+  type Consent = { enabled(): boolean; set(on: boolean): void };
+  const consent = (window as unknown as { hdConsent?: Consent }).hdConsent;
+  const box = document.querySelector<HTMLElement>('[data-merenje]');
+  const stanje = box?.querySelector<HTMLElement>('[data-merenje-stanje]');
+  const dugme = box?.querySelector<HTMLButtonElement>('[data-merenje-dugme]');
+
+  function render() {
+    if (!consent || !stanje || !dugme) return;
+    const on = consent.enabled();
+    stanje.textContent = on
+      ? 'Merenje je uključeno u ovom pregledaču.'
+      : 'Merenje je isključeno u ovom pregledaču.';
+    dugme.textContent = on ? 'Isključi merenje' : 'Uključi merenje ponovo';
+  }
+
+  if (consent && box && dugme) {
+    box.hidden = false;
+    render();
+    dugme.addEventListener('click', () => {
+      consent.set(!consent.enabled());
+      render();
+    });
+  }
+</script>
+
 <style>
   .prose {
     padding-bottom: var(--space-xl);
+  }
+
+  .merenje {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: 10px;
+    background: var(--lining);
+  }
+
+  .merenje[hidden] {
+    display: none;
+  }
+
+  .merenje .stanje {
+    margin: 0;
+    flex: 1 1 14rem;
   }
 </style>
