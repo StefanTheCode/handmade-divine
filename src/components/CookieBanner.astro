@@ -65,6 +65,14 @@ import { site } from '../data/site';
     display: none;
   }
 
+  /* Na telefonu Netlify u donjem desnom uglu prikazuje bedž „Powered by Netlify“,
+     pa banner dižemo iznad njega da ne prekrije dugme „Ne, hvala“. */
+  @media (max-width: 640px) {
+    .kolacici {
+      bottom: 4.75rem;
+    }
+  }
+
   h2 {
     font-size: var(--step-1);
     font-style: italic;
