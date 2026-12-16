@@ -3,6 +3,10 @@
 // ili konfigurator preko događaja: window.dispatchEvent(new CustomEvent('upit:open', { detail: { title, message } })).
 // Instagram ne dozvoljava da se poruka unapred popuni, pa poruku kopiramo,
 // a kupac je samo nalepi u razgovor koji se otvori.
+//
+// Google Analytics (samo uz pristanak): „upit_otvoren“ kad se prozor otvori i
+// „generate_lead“ kad kupac klikne Instagram, WhatsApp ili Viber (to je konverzija).
+// Oba nose parametre model (ime modela) i izvor (model, po_zelji, konfigurator).
 import Icon from './Icon.astro';
 import { site, instagramDmUrl, whatsappUrl, viberUrl } from '../data/site';
 ---
@@ -58,13 +62,20 @@ import { site, instagramDmUrl, whatsappUrl, viberUrl } from '../data/site';
 </dialog>
 
 <script>
+  import { track } from '../lib/track';
+
   const dialog = document.querySelector<HTMLDialogElement>('#upit');
   const title = dialog?.querySelector<HTMLElement>('[data-upit-title]');
   const textarea = dialog?.querySelector<HTMLTextAreaElement>('textarea');
   const status = dialog?.querySelector<HTMLElement>('[data-upit-status]');
 
-  function open(heading: string, message: string) {
+  // Za šta je trenutni upit (šalje se u Analytics).
+  let current = { model: '', izvor: '' };
+
+  function open(heading: string, message: string, meta: { model?: string; izvor?: string } = {}) {
     if (!dialog || !textarea || !title || !status) return;
+    current = { model: meta.model ?? '', izvor: meta.izvor ?? '' };
+    track('upit_otvoren', current);
     title.textContent = heading;
     textarea.value = message;
     status.textContent = '';
@@ -80,6 +91,7 @@ import { site, instagramDmUrl, whatsappUrl, viberUrl } from '../data/site';
       model
         ? `Zdravo! Zanima me model ${model}. Možete li mi poslati cenu i rok izrade?`
         : 'Zdravo! Želela bih torbicu po svojoj želji. Evo moje ideje: ',
+      { model, izvor: model ? 'model' : 'po_zelji' },
     );
   }
 
@@ -92,8 +104,10 @@ import { site, instagramDmUrl, whatsappUrl, viberUrl } from '../data/site';
   });
 
   window.addEventListener('upit:open', (e) => {
-    const { title: t, message } = (e as CustomEvent<{ title: string; message: string }>).detail;
-    open(t, message);
+    const { title: t, message, model, izvor } = (
+      e as CustomEvent<{ title: string; message: string; model?: string; izvor?: string }>
+    ).detail;
+    open(t, message, { model, izvor });
   });
 
   async function copy(text: string) {
@@ -112,6 +126,7 @@ import { site, instagramDmUrl, whatsappUrl, viberUrl } from '../data/site';
   function copyOnClick(selector: string, app: string) {
     dialog?.querySelector<HTMLAnchorElement>(selector)?.addEventListener('click', async () => {
       if (!textarea || !status) return;
+      track('generate_lead', { method: app.toLowerCase(), ...current });
       const ok = await copy(textarea.value);
       status.textContent = ok
         ? `Poruka je kopirana. Nalepi je u razgovor koji se otvorio (${app}).`
@@ -128,6 +143,7 @@ import { site, instagramDmUrl, whatsappUrl, viberUrl } from '../data/site';
     if (wa && textarea) wa.href = `${dialog?.dataset.wa}?text=${encodeURIComponent(textarea.value)}`;
   };
   textarea?.addEventListener('input', syncWa);
+  wa?.addEventListener('click', () => track('generate_lead', { method: 'whatsapp', ...current }));
   dialog?.addEventListener('focusin', syncWa);
 
   // Klik van prozora ga zatvara.

@@ -18,6 +18,10 @@ export const site = {
   // Broj u međunarodnom formatu, bez razmaka i plusa, npr. '381641234567'.
   whatsapp: '',
   viber: '',
+
+  // Google Analytics 4 (nalog „Handmade Divine“, property divinebags.rs).
+  // Učitava se tek kad posetilac dozvoli kolačiće. Ostavi prazno ('') da se isključi.
+  gaId: 'G-L726VJ5TC8',
 };
 
 export const instagramUrl = `https://www.instagram.com/${site.instagram}/`;

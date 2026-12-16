@@ -1,0 +1,108 @@
+---
+// Pita posetioca za dozvolu za Google Analytics. Prikazuje se samo dok izbor nije napravljen.
+// Dugme sa atributom data-kolacici-podesavanja (u futeru) ga ponovo otvara.
+import { site } from '../data/site';
+---
+
+{
+  site.gaId && (
+    <section class="kolacici" id="kolacici" aria-labelledby="kolacici-naslov" hidden>
+      <h2 id="kolacici-naslov">Smemo li da merimo posete?</h2>
+      <p>
+        Uz tvoju dozvolu koristimo Google Analytics da vidimo koje torbice i stranice vas najviše zanimaju. Sajt radi
+        isto i bez toga. <a href="/privatnost/">Više o kolačićima</a>
+      </p>
+      <div class="dugmad">
+        <button class="btn btn-ruby" type="button" data-kolacici="da">
+          Dozvoli
+        </button>
+        <button class="btn btn-line" type="button" data-kolacici="ne">
+          Ne, hvala
+        </button>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  type Consent = { get(): string | null; set(v: string | null): void };
+  const consent = (window as unknown as { hdConsent?: Consent }).hdConsent;
+  const banner = document.querySelector<HTMLElement>('#kolacici');
+
+  if (consent && banner) {
+    if (!consent.get()) banner.hidden = false;
+
+    banner.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-kolacici]');
+      if (!btn) return;
+      consent.set(btn.dataset.kolacici ?? 'ne');
+      banner.hidden = true;
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!(e.target as HTMLElement).closest('[data-kolacici-podesavanja]')) return;
+      banner.hidden = false;
+      banner.querySelector<HTMLButtonElement>('[data-kolacici="da"]')?.focus();
+    });
+  }
+</script>
+
+<style>
+  .kolacici {
+    position: fixed;
+    z-index: 40;
+    left: 1rem;
+    bottom: 1rem;
+    width: min(100% - 2rem, 25rem);
+    padding: 1.25rem 1.35rem 1.35rem;
+    border-radius: 10px;
+    background: var(--satin);
+    color: var(--plum);
+    box-shadow: 0 24px 60px -18px rgb(59 35 48 / 0.5);
+  }
+
+  .kolacici[hidden] {
+    display: none;
+  }
+
+  h2 {
+    font-size: var(--step-1);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  p {
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--plum-soft);
+  }
+
+  p a {
+    color: var(--plum);
+    text-underline-offset: 0.2em;
+  }
+
+  .dugmad {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+
+  .dugmad .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .kolacici:not([hidden]) {
+      animation: kolacici-in 0.3s ease-out;
+    }
+    @keyframes kolacici-in {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+    }
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+// Google Analytics 4, tek posle pristanka (Consent Mode, osnovni režim).
+// Dok posetilac ne klikne „Dozvoli“ u banneru, ne učitava se ništa od Google-a.
+// Izbor se pamti u localStorage pod ključem „hd-kolacici“ ('da' ili 'ne').
+//
+// Ostatak sajta beleži događaje preko window.hdTrack('ime', { parametri }).
+// Ako pristanka nema, hdTrack ne radi ništa.
+import { site } from '../data/site';
+const id = site.gaId;
+---
+
+{
+  id && (
+    <script is:inline define:vars={{ id }}>
+      (function () {
+        var KEY = 'hd-kolacici';
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          window.dataLayer.push(arguments);
+        }
+        var loaded = false;
+
+        function read() {
+          try {
+            return localStorage.getItem(KEY);
+          } catch (e) {
+            return null;
+          }
+        }
+        function write(v) {
+          try {
+            if (v) localStorage.setItem(KEY, v);
+            else localStorage.removeItem(KEY);
+          } catch (e) {}
+        }
+
+        function load() {
+          if (loaded) return;
+          loaded = true;
+          gtag('consent', 'default', {
+            analytics_storage: 'granted',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+          });
+          gtag('js', new Date());
+          gtag('config', id);
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+          document.head.appendChild(s);
+        }
+
+        // Briše GA kolačiće (_ga, _ga_XXXX) kad posetilac povuče pristanak.
+        function clearCookies() {
+          var host = location.hostname;
+          var domains = ['', host, '.' + host, '.' + host.replace(/^www\./, '')];
+          document.cookie.split(';').forEach(function (c) {
+            var name = c.split('=')[0].trim();
+            if (name.indexOf('_ga') !== 0) return;
+            domains.forEach(function (d) {
+              document.cookie = name + '=; Max-Age=0; path=/' + (d ? '; domain=' + d : '');
+            });
+          });
+        }
+
+        window.hdConsent = {
+          get: read,
+          set: function (v) {
+            write(v);
+            if (v === 'da') {
+              load();
+            } else if (v === 'ne' && loaded) {
+              gtag('consent', 'update', { analytics_storage: 'denied' });
+              loaded = false;
+              clearCookies();
+            }
+          },
+        };
+
+        window.hdTrack = function (name, params) {
+          if (loaded) gtag('event', name, params || {});
+        };
+
+        if (read() === 'da') load();
+      })();
+    </script>
+  )
+}

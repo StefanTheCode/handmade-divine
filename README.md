@@ -24,6 +24,7 @@ npm run preview   # pregled build-a
 | `/napravi-svoju/` | Konfigurator: oblik, perle, nošenje, metal, postava → crtež uživo → gotova poruka za upit |
 | `/torbice-za-maturu/`, `/torbice-za-svadbu/`, `/torbica-kao-poklon/` | Stranice po prilikama (SEO): modeli, saveti, FAQ |
 | `/blog/` i `/blog/<članak>/` | Blog |
+| `/privatnost/` | Privatnost i kolačići (Google Analytics) |
 | `/rss.xml`, `/sitemap-index.xml`, `/robots.txt` | Za Google i čitače |
 
 ## Šta se gde menja
@@ -86,6 +87,7 @@ Sledeće teme po sezoni su u `docs/istrazivanje-i-plan.md`.
 - [ ] **Konfigurator**: boje perli, postave, oblici i metali treba da odgovaraju onome što ona zaista radi (`perle.ts`).
 - [ ] **Utisci**: lista je prazna, pa sajt vodi na highlight „Utisci“ na Instagramu.
 - [ ] **Kontakt**: e-mail, WhatsApp i Viber su prazni (`site.ts`).
+- [ ] **Privatnost**: upiši ime vlasnice i email na `/privatnost/` (`src/pages/privatnost.astro`).
 
 ## Kako radi upit
 
@@ -97,6 +99,21 @@ Instagram ne dozvoljava da se poruka unapred popuni. Zato svako dugme za upit (�
 - Strukturirani podaci: Store (svuda), Product (modeli), BlogPosting (članci), FAQPage (početna, prilike, članci sa FAQ), BreadcrumbList i ItemList (kolekcija).
 - `sitemap-index.xml` i `rss.xml` se prave pri svakom build-u.
 - Posle objave: dodaj sajt u Google Search Console i pošalji sitemap.
+
+## Analytics i kolačići
+
+Google Analytics 4: nalog **Handmade Divine**, property **divinebags.rs**, Measurement ID `G-L726VJ5TC8` (u `src/data/site.ts`, polje `gaId`).
+
+- GA se učitava **tek kad posetilac klikne „Dozvoli“** u banneru (`CookieBanner.astro`). Bez toga ne ide nijedan zahtev ka Google-u.
+- Izbor se pamti u pregledaču (`localStorage`, ključ `hd-kolacici`). „Podešavanja kolačića“ u futeru i na `/privatnost/` ponovo otvaraju banner. Kad se dozvola povuče, GA kolačići se brišu.
+- Logika je u `src/components/Analytics.astro`, a događaje šalješ preko `track()` iz `src/lib/track.ts`.
+
+| Događaj | Kada | Parametri |
+| --- | --- | --- |
+| `upit_otvoren` | otvori se prozor za upit | `model`, `izvor` (`model`, `po_zelji`, `konfigurator`) |
+| `generate_lead` | klik na Instagram, WhatsApp ili Viber u prozoru za upit (konverzija) | `method`, `model`, `izvor` |
+
+Stranica `/privatnost/` opisuje šta se meri. Pre objave upiši ime vlasnice i email tamo gde piše `PROVERI`.
 
 ## Objava (Netlify + divinebags.rs)
 

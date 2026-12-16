@@ -262,7 +262,9 @@ const iconSvg = (oblik: keyof typeof oblici) =>
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
     window.dispatchEvent(
-      new CustomEvent('upit:open', { detail: { title: 'Tvoja torbica', message: message() } }),
+      new CustomEvent('upit:open', {
+        detail: { title: 'Tvoja torbica', message: message(), model: inspiracija?.name ?? '', izvor: 'konfigurator' },
+      }),
     );
   });
 
