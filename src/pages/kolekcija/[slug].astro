@@ -1,5 +1,5 @@
 ---
-import { Picture, getImage } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ModelCard from '../../components/ModelCard.astro';
@@ -31,34 +31,18 @@ const prilikaLinks = prilikeStrane.filter((p) => p.prilika && t.prilike.includes
 
 const konfigLink = `/napravi-svoju/?model=${t.slug}&oblik=${t.oblik}&boja=${modelUKonfigurator[t.slug]?.boja ?? ''}`;
 
-const productImages = await Promise.all(
-  photos.map(async (p) => {
-    const img = await getImage({ src: p.image, width: 1080, format: 'jpg' });
-    return Astro.site ? new URL(img.src, Astro.site).href : img.src;
-  }),
-);
-
-const product = {
-  '@type': 'Product',
-  name: `${t.name}, torbica od perlica`,
-  description: t.story ?? t.description,
-  image: productImages,
-  color: t.colorName,
-  material: 'Perle',
-  category: 'Torbice',
-  brand: { '@type': 'Brand', name: site.name },
-  url: Astro.site ? new URL(`/kolekcija/${t.slug}/`, Astro.site).href : undefined,
-};
+// Bez Product podataka za Google: Product traži cenu (offers), recenzije ili ocenu,
+// a sajt radi sa „cena na upit“. Kad se objave cene, ovde vrati Product sa offers.
 
 const similar = slicni(t, 4);
 ---
 
 <Layout
   title={`${t.name}: torbica od perlica, ${t.colorName} | ${site.name}`}
-  description={`${t.description} Ručno rađena torbica od perlica, cena na upit. Izrada ${site.productionDays.replace('⁠', '')} dana.`}
+  description={`${t.name}, ${t.colorName} torbica od perlica, ručno rađena. ${t.description} Cena na upit, izrada ${site.productionDays.replace('⁠', '')} dana.`}
   ogImage={t.image}
   ogType="product"
-  jsonLd={[product, breadcrumbLd(Astro.site, crumbs)]}
+  jsonLd={[breadcrumbLd(Astro.site, crumbs)]}
 >
   <div class="wrap">
     <div class="crumbs"><Breadcrumbs items={crumbs} /></div>

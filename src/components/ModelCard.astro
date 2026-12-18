@@ -25,7 +25,7 @@ const second = t.gallery?.[0];
   <a class="photo" href={`/kolekcija/${t.slug}/`} tabindex="-1" aria-hidden="true">
     <Picture
       src={t.image}
-      alt=""
+      alt={t.alt}
       widths={[320, 480, 720]}
       sizes={sizes}
       formats={['avif', 'webp']}
@@ -37,7 +37,7 @@ const second = t.gallery?.[0];
         <Picture
           class="second"
           src={second.image}
-          alt=""
+          alt={second.alt}
           widths={[320, 480, 720]}
           sizes={sizes}
           formats={['avif', 'webp']}

@@ -3,6 +3,7 @@ title: 'Poklon za Valentinovo i 8. mart: torbica koja nije iz izloga'
 description: 'Torbica od perlica kao poklon za Valentinovo i 8. mart: koju boju i oblik da izabereš za devojku, mamu ili sestru i do kada da poručiš.'
 kljucnaRec: 'poklon za Valentinovo'
 date: 2026-12-14
+updated: 2026-12-16
 rubrika: prilike
 cover: ../../assets/torbice/ruby-kiss-2.jpg
 coverAlt: 'Crvena torbica od perlica Ruby Kiss u ruci, uz crvenu haljinu'

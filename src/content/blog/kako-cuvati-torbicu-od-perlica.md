@@ -3,6 +3,7 @@ title: 'Kako čuvati torbicu od perlica da traje godinama'
 description: 'Kako čuvati torbicu od perlica: čišćenje, sušenje kad pokisne, pakovanje za put i navike zbog kojih perle i ručka traju godinama.'
 kljucnaRec: 'kako čuvati torbicu od perlica'
 date: 2026-12-14
+updated: 2026-12-16
 rubrika: nega
 cover: ../../assets/torbice/pearl-etoile-2.jpg
 coverAlt: 'Biserna torbica Pearl Étoile u ruci, ispred zelenila'

@@ -3,6 +3,7 @@ title: 'Kako se prave torbice od perlica, korak po korak'
 description: 'Kako se prave torbice od perlica u našoj radionici: izbor perli, nizanje red po red, ručka, postava i pločica, i zašto izrada traje 20–25 dana.'
 kljucnaRec: 'kako se prave torbice od perlica'
 date: 2026-12-14
+updated: 2026-12-16
 rubrika: iza-kulisa
 cover: ../../assets/torbice/rosie-2.jpg
 coverAlt: 'Roze torbica od perlica Rosie na zlatnom stalku'

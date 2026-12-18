@@ -3,6 +3,7 @@ title: 'Torbica za maturu: koja ide uz koju haljinu'
 description: 'Torbica za maturu uz crvenu, crnu, belu ili pastelnu haljinu: koja boja ide uz koju, koji oblik je najpraktičniji i kada da je poručiš.'
 kljucnaRec: 'torbica za maturu'
 date: 2026-12-14
+updated: 2026-12-16
 rubrika: prilike
 cover: ../../assets/torbice/apricot-2.jpg
 coverAlt: 'Torbica od perlica boje breskve u obliku pisma, uz bordo haljinu'
